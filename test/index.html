@@ -1,0 +1,1577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mosaic Restore Studio — in-browser video mosaic &amp; blur removal</title>
+<style>
+  :root {
+    --bg: #0b1020;
+    --bg2: #111832;
+    --card: #171f3d;
+    --card2: #1d2750;
+    --line: #2c3766;
+    --text: #e8ecff;
+    --muted: #9aa6d6;
+    --accent: #6c8cff;
+    --accent2: #9d6cff;
+    --ok: #37d0a2;
+    --warn: #ffb454;
+    --danger: #ff6c81;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: radial-gradient(1200px 600px at 70% -10%, #1b2657 0%, var(--bg) 55%);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", sans-serif;
+    line-height: 1.55;
+    min-height: 100vh;
+  }
+  .wrap { max-width: 1060px; margin: 0 auto; padding: clamp(14px, 3vw, 32px); }
+  header.hero { padding: clamp(18px, 4vw, 40px) 0 10px; }
+  h1 {
+    font-size: clamp(1.5rem, 4.5vw, 2.4rem);
+    margin: 0 0 8px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .tagline { color: var(--muted); font-size: clamp(0.92rem, 2vw, 1.05rem); max-width: 46em; }
+  .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .badge {
+    font-size: 0.78rem; padding: 4px 10px; border-radius: 999px;
+    border: 1px solid var(--line); color: var(--muted); background: var(--bg2);
+  }
+  .badge.ok { color: var(--ok); border-color: rgba(55, 208, 162, 0.4); }
+  section.card {
+    background: linear-gradient(180deg, var(--card), var(--card2));
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: clamp(14px, 2.5vw, 22px);
+    margin: 18px 0;
+  }
+  section.card h2 {
+    font-size: clamp(1.05rem, 2.6vw, 1.3rem);
+    margin: 0 0 4px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .step {
+    width: 26px; height: 26px; border-radius: 8px; flex: none;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 0.85rem; font-weight: 700; color: #fff;
+  }
+  .hint { color: var(--muted); font-size: 0.9rem; margin: 2px 0 12px; }
+  /* dropzone */
+  #dropzone {
+    border: 2px dashed var(--line); border-radius: var(--radius);
+    padding: clamp(20px, 5vw, 44px); text-align: center; cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  #dropzone.drag { border-color: var(--accent); background: rgba(108, 140, 255, 0.08); }
+  #dropzone strong { color: var(--accent); }
+  /* stage */
+  #stage { position: relative; display: none; }
+  #stage video { display: none; }
+  #previewCanvas, #outCanvas {
+    display: block; width: 100%; height: auto; max-height: 62vh;
+    object-fit: contain; background: #000; border-radius: 10px;
+  }
+  #overlayCanvas {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    cursor: crosshair; touch-action: none;
+  }
+  .stage-tools {
+    display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center;
+  }
+  button, select, input[type="file"] {
+    font: inherit; color: var(--text);
+    background: var(--bg2); border: 1px solid var(--line);
+    border-radius: 9px; padding: 8px 14px; cursor: pointer;
+  }
+  button:hover { border-color: var(--accent); }
+  button.primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none; font-weight: 600;
+  }
+  button.primary:disabled, button:disabled { opacity: 0.45; cursor: not-allowed; }
+  button.danger { color: var(--danger); border-color: rgba(255, 108, 129, 0.4); }
+  button.small { padding: 5px 10px; font-size: 0.85rem; }
+  .btnrow { display: flex; flex-wrap: wrap; gap: 8px; }
+  .drawmode {
+    border: 1px solid var(--warn); color: var(--warn);
+    background: rgba(255, 180, 84, 0.12);
+  }
+  /* region list */
+  #regionList { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+  .region-chip {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    background: var(--bg2); border: 1px solid var(--line);
+    border-radius: 10px; padding: 8px 12px; font-size: 0.9rem;
+  }
+  .region-chip .coords { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .region-chip select { padding: 4px 8px; font-size: 0.85rem; }
+  .region-chip .spacer { flex: 1; }
+  /* settings */
+  .settings-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px 22px;
+  }
+  .setting label { display: flex; justify-content: space-between; color: var(--muted); font-size: 0.88rem; }
+  .setting input[type="range"] { width: 100%; accent-color: var(--accent); }
+  .setting .val { color: var(--text); font-variant-numeric: tabular-nums; }
+  .check { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; color: var(--text); }
+  /* progress */
+  #progressWrap { display: none; margin-top: 12px; }
+  #progressBar {
+    width: 100%; height: 10px; border-radius: 999px; background: var(--bg2);
+    border: 1px solid var(--line); overflow: hidden;
+  }
+  #progressFill {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    transition: width 0.15s;
+  }
+  #statusLine { color: var(--muted); font-size: 0.88rem; margin-top: 6px; }
+  /* compare */
+  #compareWrap { display: none; margin-top: 14px; }
+  .compare-stage { position: relative; border-radius: 10px; overflow: hidden; }
+  .compare-stage canvas { display: block; width: 100%; height: auto; }
+  #compareCanvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #wipeSlider { width: 100%; margin-top: 8px; accent-color: var(--accent2); }
+  .compare-labels { display: flex; justify-content: space-between; color: var(--muted); font-size: 0.82rem; }
+  #resultArea { display: none; }
+  #outVideo { display: block; width: 100%; height: auto; max-height: 60vh;
+              background: #000; border-radius: 10px; }
+  .result-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; align-items: center; }
+  a.download-btn {
+    font: inherit; font-weight: 600; text-decoration: none;
+    background: linear-gradient(135deg, var(--ok), #1ba87e);
+    color: #04241b; padding: 9px 16px; border-radius: 9px; display: inline-block;
+  }
+  details.footnote { margin-top: 10px; color: var(--muted); font-size: 0.86rem; }
+  details.footnote code, .inline-code {
+    background: var(--bg2); border: 1px solid var(--line);
+    padding: 1px 6px; border-radius: 6px; font-size: 0.82rem;
+  }
+  footer.info { color: var(--muted); font-size: 0.9rem; padding: 18px 0 40px; }
+  footer.info h3 { color: var(--text); font-size: 1rem; }
+  footer.info .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
+  .warn-note {
+    border-left: 3px solid var(--warn); padding: 8px 14px;
+    background: rgba(255, 180, 84, 0.08); border-radius: 0 8px 8px 0;
+    color: var(--text); font-size: 0.9rem;
+  }
+  @media (max-width: 640px) {
+    .wrap { padding: 12px; }
+    section.card { margin: 12px 0; }
+    .stage-tools { gap: 6px; }
+    button { padding: 8px 10px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <h1>Mosaic Restore Studio</h1>
+    <p class="tagline">
+      Remove burned-in pixelation mosaics and blur boxes from videos &mdash; detect, reconstruct,
+      compare and export, entirely inside your browser. No uploads, no accounts: your video never
+      leaves this page.
+    </p>
+    <div class="badges">
+      <span class="badge ok">100% local processing</span>
+      <span class="badge">pixel-mosaic reconstruction</span>
+      <span class="badge">Gaussian-blur deconvolution</span>
+      <span class="badge">auto + manual regions</span>
+      <span class="badge">WebM export</span>
+    </div>
+  </header>
+
+  <section class="card">
+    <h2><span class="step">1</span> Load a video</h2>
+    <div id="dropzone">
+      <p style="margin:0 0 6px">Drop a video file here, or <strong>click to choose</strong></p>
+      <p class="hint" style="margin:0">MP4 / WebM / MOV &middot; processed frame-by-frame locally</p>
+      <input type="file" id="fileInput" accept="video/*" hidden>
+    </div>
+    <div id="stage">
+      <div style="position:relative">
+        <video id="srcVideo" playsinline muted preload="auto"></video>
+        <canvas id="previewCanvas"></canvas>
+        <canvas id="overlayCanvas"></canvas>
+      </div>
+      <div class="stage-tools">
+        <button class="small" id="btnPlay">▶ Play</button>
+        <input type="range" id="seekBar" style="flex:1; min-width:140px; accent-color: var(--accent);" min="0" max="1000" value="0">
+        <span class="hint" id="timeLabel" style="margin:0; font-variant-numeric: tabular-nums;">0.0s</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="step">2</span> Censored regions</h2>
+    <p class="hint">
+      Auto-detect scans the video for pixel-mosaic and blur boxes. You can also draw boxes by hand
+      (works better for subtle censoring). Regions apply to the whole video.
+    </p>
+    <div class="btnrow">
+      <button class="primary" id="btnDetect">✨ Auto-detect</button>
+      <button id="btnDrawPixel">▭ Draw pixel box</button>
+      <button id="btnDrawBlur">▭ Draw blur box</button>
+      <button id="btnDrawFill">▭ Draw fill box</button>
+      <button class="danger" id="btnClear">Clear all</button>
+    </div>
+    <div id="regionList"></div>
+  </section>
+
+  <section class="card">
+    <h2><span class="step">3</span> Engine settings</h2>
+    <div class="settings-grid">
+      <div class="setting">
+        <label>Detail sharpening <span class="val" id="valSharp">0.35</span></label>
+        <input type="range" id="setSharp" min="0" max="100" value="35">
+      </div>
+      <div class="setting">
+        <label>Edge feather <span class="val" id="valFeather">8 px</span></label>
+        <input type="range" id="setFeather" min="0" max="24" value="8">
+      </div>
+      <div class="setting">
+        <label>Blur strength (sigma) <span class="val" id="valSigma">auto</span></label>
+        <input type="range" id="setSigma" min="0" max="150" value="0">
+      </div>
+      <div class="setting">
+        <label>Mosaic grid size <span class="val" id="valGrid">auto</span></label>
+        <input type="range" id="setGrid" min="0" max="400" value="0">
+      </div>
+      <div class="setting" style="grid-column: 1 / -1;">
+        <label class="check">
+          <input type="checkbox" id="setAudio">
+          Include audio (renders in real time while the video plays &mdash; slower machines may drop frames)
+        </label>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="step">4</span> Restore</h2>
+    <p class="hint">
+      <b>Preview this frame</b> processes only the frame you see. <b>Render full video</b> walks
+      through every frame and records a WebM.
+    </p>
+    <div class="btnrow">
+      <button class="primary" id="btnPreview">⚡ Preview this frame</button>
+      <button class="primary" id="btnRender">🎬 Render full video</button>
+      <button class="danger" id="btnCancel" style="display:none">Cancel</button>
+    </div>
+    <div id="progressWrap">
+      <div id="progressBar"><div id="progressFill"></div></div>
+      <div id="statusLine">Preparing…</div>
+    </div>
+    <div id="compareWrap">
+      <div class="compare-stage">
+        <canvas id="rawCanvas"></canvas>
+        <canvas id="compareCanvas"></canvas>
+      </div>
+      <input type="range" id="wipeSlider" min="0" max="100" value="50">
+      <div class="compare-labels"><span>◀ before (censored)</span><span>after (restored) ▶</span></div>
+    </div>
+  </section>
+
+  <section class="card" id="resultArea">
+    <h2><span class="step">5</span> Result</h2>
+    <video id="outVideo" controls playsinline></video>
+    <div class="result-actions">
+      <a class="download-btn" id="downloadLink" download="restored.webm">⬇ Download restored.webm</a>
+      <span class="hint" id="resultMeta" style="margin:0"></span>
+    </div>
+    <details class="footnote">
+      <summary>Output has no sound? / want MP4?</summary>
+      <p style="margin:6px 0">
+        The offline render is video-only for frame accuracy. To mux the original audio back
+        and/or convert to MP4 (requires <a href="https://ffmpeg.org" style="color:var(--accent)">ffmpeg</a>):
+      </p>
+      <p style="margin:6px 0"><code>ffmpeg -i restored.webm -i input.mp4 -map 0:v -map 1:a? -c:v copy -c:a aac restored.mp4</code></p>
+    </details>
+  </section>
+
+  <footer class="info">
+    <div class="cols">
+      <div>
+        <h3>How it works</h3>
+        <p>
+          Pixelation replaces each block of the original frame with its average color. The engine
+          finds blocks that are <i>exactly</i> uniform (the fingerprint of burned-in mosaics),
+          estimates the block grid, rebuilds a low-resolution lattice of block colors, upsamples it
+          smoothly and re-adds edge contrast &mdash; a plausible reconstruction of the hidden
+          content. Blur boxes are located as sharpness discontinuities and inverted with
+          Richardson&#8209;Lucy deconvolution. <b>Fill</b> regions are rebuilt from surrounding
+          pixels with a pyramid push&#8209;pull inpaint.
+        </p>
+      </div>
+      <div>
+        <h3>Honest limits</h3>
+        <p>
+          Censoring permanently destroys pixels: no tool can recover the <i>true</i> original.
+          Mosaic with small blocks (≤ ~20&nbsp;px) reconstructs well; large blocks or heavy blur
+          give softer, approximate results. Output is WebM (VP8/VP9); audio is optional and
+          rendered in real time.
+        </p>
+      </div>
+      <div>
+        <h3>Use responsibly</h3>
+        <p class="warn-note">
+          Only process videos you own or have permission to modify. Removing censoring or
+          watermarks from other people's content can violate copyright, platform rules or the law
+          in your jurisdiction.
+        </p>
+      </div>
+    </div>
+  </footer>
+
+</div>
+<script>
+(() => {
+'use strict';
+
+/* ============================================================ engine ====
+ * Port of scripts/restore_pipeline.py (the reference implementation that
+ * produced demo/restored.mp4): detect -> classify -> restore.
+ * ====================================================================== */
+
+const AW = 480;            // analysis width
+const WIN = 64, STEP = 24;
+const GRIDS = [6, 8, 10, 12, 16, 20, 24, 32];
+const PIX_MAX_INTRA = 5.0, PIX_MIN_VAR = 40.0;
+const BLUR_STEP = 0.30, BLUR_MIN_TEX = 1.0, BLUR_MAX_TEX_FRAC = 0.5;
+const MIN_BOX = 40, BLK = 8;
+
+const clamp = (v, a, b) => v < a ? a : (v > b ? b : v);
+
+/* ---- float plane helpers -------------------------------------------- */
+function planesFromImageData(id) {
+  const { width: w, height: h, data } = id;
+  const n = w * h;
+  const R = new Float32Array(n), G = new Float32Array(n), B = new Float32Array(n);
+  for (let i = 0, j = 0; i < n; i++, j += 4) {
+    R[i] = data[j]; G[i] = data[j + 1]; B[i] = data[j + 2];
+  }
+  return { w, h, R, G, B };
+}
+function planesToImageData(p) {
+  const { w, h, R, G, B } = p;
+  const out = new ImageData(w, h);
+  const d = out.data;
+  for (let i = 0, j = 0; i < w * h; i++, j += 4) {
+    d[j] = clamp(R[i], 0, 255); d[j + 1] = clamp(G[i], 0, 255);
+    d[j + 2] = clamp(B[i], 0, 255); d[j + 3] = 255;
+  }
+  return out;
+}
+function grayPlane(p) {
+  const n = p.w * p.h, g = new Float32Array(n);
+  for (let i = 0; i < n; i++) g[i] = 0.299 * p.R[i] + 0.587 * p.G[i] + 0.114 * p.B[i];
+  return g;
+}
+
+/* separable gaussian blur of one Float32 plane */
+function gaussBlurPlane(src, w, h, sigma) {
+  if (sigma <= 0.3) return src.slice();
+  const radius = Math.max(1, Math.round(sigma * 3));
+  const k = new Float32Array(2 * radius + 1);
+  let sum = 0;
+  for (let i = -radius; i <= radius; i++) {
+    const v = Math.exp(-(i * i) / (2 * sigma * sigma));
+    k[i + radius] = v; sum += v;
+  }
+  for (let i = 0; i < k.length; i++) k[i] /= sum;
+  const tmp = new Float32Array(w * h), out = new Float32Array(w * h);
+  // horizontal
+  for (let y = 0; y < h; y++) {
+    const row = y * w;
+    for (let x = 0; x < w; x++) {
+      let acc = 0;
+      for (let i = -radius; i <= radius; i++) {
+        acc += src[row + clamp(x + i, 0, w - 1)] * k[i + radius];
+      }
+      tmp[row + x] = acc;
+    }
+  }
+  // vertical
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      let acc = 0;
+      for (let i = -radius; i <= radius; i++) {
+        acc += tmp[clamp(y + i, 0, h - 1) * w + x] * k[i + radius];
+      }
+      out[y * w + x] = acc;
+    }
+  }
+  return out;
+}
+
+/* box filter (radius r, sliding window) on one plane */
+function boxFilterPlane(src, w, h, r) {
+  const tmp = new Float32Array(w * h), out = new Float32Array(w * h);
+  const norm = 2 * r + 1;
+  for (let y = 0; y < h; y++) {
+    const row = y * w;
+    let acc = 0;
+    for (let x = -r; x <= r; x++) acc += src[row + clamp(x, 0, w - 1)];
+    for (let x = 0; x < w; x++) {
+      tmp[row + x] = acc / norm;
+      acc += src[row + clamp(x + r + 1, 0, w - 1)] - src[row + clamp(x - r, 0, w - 1)];
+    }
+  }
+  for (let x = 0; x < w; x++) {
+    let acc = 0;
+    for (let y = -r; y <= r; y++) acc += tmp[clamp(y, 0, h - 1) * w + x];
+    for (let y = 0; y < h; y++) {
+      out[y * w + x] = acc / norm;
+      acc += tmp[clamp(y + r + 1, 0, h - 1) * w + x] - tmp[clamp(y - r, 0, h - 1) * w + x];
+    }
+  }
+  return out;
+}
+
+/* ---- grid helpers (connected components / holes / erosion) ----------- */
+function components(mask, gw, gh) {
+  const labels = new Int32Array(gw * gh).fill(-1);
+  const comps = [];
+  const stack = new Int32Array(gw * gh);
+  for (let i = 0; i < gw * gh; i++) {
+    if (mask[i] && labels[i] < 0) {
+      const id = comps.length;
+      let top = 0, sp = 0;
+      stack[sp++] = i; labels[i] = id;
+      let minX = gw, minY = gh, maxX = -1, maxY = -1, area = 0;
+      const cells = [];
+      while (sp > 0) {
+        const p = stack[--sp];
+        const x = p % gw, y = (p / gw) | 0;
+        cells.push(p);
+        area++;
+        if (x < minX) minX = x; if (x > maxX) maxX = x;
+        if (y < minY) minY = y; if (y > maxY) maxY = y;
+        for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]) {
+          const nx = x + dx, ny = y + dy;
+          if (nx < 0 || ny < 0 || nx >= gw || ny >= gh) continue;
+          const q = ny * gw + nx;
+          if (mask[q] && labels[q] < 0) { labels[q] = id; stack[sp++] = q; }
+        }
+      }
+      comps.push({ minX, minY, maxX, maxY, area, cells, labels });
+    }
+  }
+  return { labels, comps, stack };
+}
+function compMask(comp, gw) {
+  const cw = comp.maxX - comp.minX + 1, ch = comp.maxY - comp.minY + 1;
+  const m = new Uint8Array(cw * ch);
+  for (const p of comp.cells) {
+    const x = p % gw, y = (p / gw) | 0;
+    m[(y - comp.minY) * cw + (x - comp.minX)] = 1;
+  }
+  return { m, cw, ch };
+}
+function fillHoles(mask, w, h) {
+  // flood zeros from the border; remaining zeros are holes -> set 1
+  const outside = new Uint8Array(w * h);
+  const stack = new Int32Array(w * h);
+  let sp = 0;
+  const push = (x, y) => {
+    const p = y * w + x;
+    if (!mask[p] && !outside[p]) { outside[p] = 1; stack[sp++] = p; }
+  };
+  for (let x = 0; x < w; x++) { push(x, 0); push(x, h - 1); }
+  for (let y = 0; y < h; y++) { push(0, y); push(w - 1, y); }
+  while (sp > 0) {
+    const p = stack[--sp];
+    const x = p % w, y = (p / w) | 0;
+    if (x > 0) push(x - 1, y);
+    if (x < w - 1) push(x + 1, y);
+    if (y > 0) push(x, y - 1);
+    if (y < h - 1) push(x, y + 1);
+  }
+  for (let i = 0; i < w * h; i++) if (!mask[i] && !outside[i]) mask[i] = 1;
+  return mask;
+}
+function erodeMask(mask, w, h, r) {
+  const out = new Uint8Array(w * h);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      let ok = 1;
+      for (let dy = -r; dy <= r && ok; dy++) {
+        const yy = clamp(y + dy, 0, h - 1);
+        for (let dx = -r; dx <= r; dx++) {
+          if (!mask[yy * w + clamp(x + dx, 0, w - 1)]) { ok = 0; break; }
+        }
+      }
+      out[y * w + x] = ok;
+    }
+  }
+  return out;
+}
+
+/* ---- per-frame detection --------------------------------------------- */
+const GRIDS_DESC = [32, 24, 20, 16, 12, 10, 8, 6];
+
+/* score a window against a grid placed at phase (ox, oy):
+ * intra-cell MSE, variance of cell means (structure), and boundary
+ * sharpness ratio (mosaic steps are 1px sharp; blurred content is not) */
+function windowPixelScore(R, G, B, sw, sh, ox, oy, grid) {
+  const gh = ((sh - oy) / grid) | 0, gw = ((sw - ox) / grid) | 0;
+  if (gh < 2 || gw < 2) return { intra: 1e9, total: 0, cellVar: 0, sharp: 0 };
+  const n = gh * gw;
+  const sums = new Float64Array(n);        // lum cell sums
+  const sumsC = new Float64Array(n * 3);   // color cell sums
+  let sum = 0, sum2 = 0, cnt = 0;
+  let bdiff = 0, bcnt = 0, idiff = 0, icnt = 0;
+  for (let y = oy; y < oy + gh * grid; y++) {
+    for (let x = ox; x < ox + gw * grid; x++) {
+      const i = y * sw + x;
+      const Rv = R[i], Gv = G[i], Bv = B[i];
+      const ci = (((y - oy) / grid) | 0) * gw + (((x - ox) / grid) | 0);
+      sumsC[ci * 3] += Rv; sumsC[ci * 3 + 1] += Gv; sumsC[ci * 3 + 2] += Bv;
+      const lum = 0.299 * Rv + 0.587 * Gv + 0.114 * Bv;
+      sums[ci] += lum;
+      sum += lum; sum2 += lum * lum; cnt++;
+      if (x > ox && y > oy) {
+        const il = i - 1, iu = i - sw;
+        const dx = Math.abs(lum - (0.299 * R[il] + 0.587 * G[il] + 0.114 * B[il]));
+        const dy = Math.abs(lum - (0.299 * R[iu] + 0.587 * G[iu] + 0.114 * B[iu]));
+        const onBX = ((x - ox) % grid) === 0, onBY = ((y - oy) % grid) === 0;
+        if (onBX) { bdiff += dx; bcnt++; } else { idiff += dx; icnt++; }
+        if (onBY) { bdiff += dy; bcnt++; } else { idiff += dy; icnt++; }
+      }
+    }
+  }
+  const total = Math.max(sum2 / cnt - (sum / cnt) * (sum / cnt), 0);
+  // intra-cell MSE from per-cell color means
+  let err = 0;
+  for (let y = oy; y < oy + gh * grid; y++) {
+    for (let x = ox; x < ox + gw * grid; x++) {
+      const i = y * sw + x;
+      const ci = (((y - oy) / grid) | 0) * gw + (((x - ox) / grid) | 0);
+      const dR = R[i] - sumsC[ci * 3] / (grid * grid);
+      const dG = G[i] - sumsC[ci * 3 + 1] / (grid * grid);
+      const dB = B[i] - sumsC[ci * 3 + 2] / (grid * grid);
+      err += (dR * dR + dG * dG + dB * dB) / 3;
+    }
+  }
+  // variance of cell means (structure check)
+  let msum = 0, msum2 = 0;
+  for (let ci = 0; ci < n; ci++) { msum += sums[ci]; msum2 += sums[ci] * sums[ci]; }
+  const cellVar = Math.max(msum2 / n - (msum / n) * (msum / n), 0);
+  const sharp = (icnt > 10 && idiff / icnt > 1e-6)
+    ? (bdiff / Math.max(bcnt, 1)) / (idiff / icnt) : 0;
+  return { intra: err / cnt, total, cellVar, sharp };
+}
+
+function detectFrame(smallId, W, H) {
+  // smallId: ImageData of the frame at analysis scale (AW wide)
+  const sw = smallId.width, sh = smallId.height;
+  const p = planesFromImageData(smallId);
+  const s = AW / W;
+  const boxes = [];
+
+  /* -- pixel mosaic: windows with ~zero intra-cell MSE at some grid -- */
+  const gw = (sw / STEP | 0) + 1, gh = (sh / STEP | 0) + 1;
+  const vote = new Uint8Array(gw * gh);
+  const gmap = {};
+  for (let wy = 0; wy + WIN <= sh; wy += STEP) {
+    for (let wx = 0; wx + WIN <= sw; wx += STEP) {
+      const sub = subPlanes(p, wx, wy, WIN, WIN);
+      // largest grid whose cells are exactly uniform with sharp steps:
+      // descending + break kills divisor grids, and the structure +
+      // sharpness tests reject flat/blurred areas that mimic mosaics
+      for (const grid of GRIDS_DESC) {
+        const sc = windowPixelScore(sub.R, sub.G, sub.B, WIN, WIN, 0, 0, grid);
+        if (sc.intra < PIX_MAX_INTRA && sc.total > PIX_MIN_VAR &&
+            sc.cellVar > 40 && sc.sharp >= 2.0) {
+          const cx = ((wx + WIN / 2) / STEP) | 0, cy = ((wy + WIN / 2) / STEP) | 0;
+          vote[cy * gw + cx] = 1;
+          gmap[cy * gw + cx] = grid;
+          break;
+        }
+      }
+    }
+  }
+  // morphological close (dilate+erode, 3x3) to bridge small holes
+  const closed = closeMask(vote, gw, gh);
+  const pxBoxesA = [];
+  for (const comp of components(closed, gw, gh).comps) {
+    const x0 = Math.max(0, comp.minX * STEP - WIN / 2);
+    const y0 = Math.max(0, comp.minY * STEP - WIN / 2);
+    const x1 = Math.min(sw, (comp.maxX + 1) * STEP + WIN / 2);
+    const y1 = Math.min(sh, (comp.maxY + 1) * STEP + WIN / 2);
+    if (x1 - x0 < 40 || y1 - y0 < 40) continue;
+    const { m, cw, ch } = compMask(comp, gw);
+    let gsum = 0, gn = 0;
+    for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) {
+      const gi = (comp.minY + y) * gw + (comp.minX + x);
+      if (m[y * cw + x] && gmap[gi] !== undefined) { gsum += gmap[gi]; gn++; }
+    }
+    const gmode = gn ? Math.round(gsum / gn) : 8;
+    pxBoxesA.push({ x0, y0, x1, y1, g: gmode });
+    const fx0 = Math.max(0, Math.round(x0 / s) - 2);
+    const fy0 = Math.max(0, Math.round(y0 / s) - 2);
+    const fx1 = Math.min(W, Math.round(x1 / s) + 2);
+    const fy1 = Math.min(H, Math.round(y1 / s) + 2);
+    if (fx1 - fx0 >= MIN_BOX && fy1 - fy0 >= MIN_BOX) {
+      boxes.push({ x0: fx0, y0: fy0, x1: fx1, y1: fy1, cls: 'pixel', g: gmode });
+    }
+  }
+
+  /* -- blur: closed loop of |signed log-sharpness step| around an interior -- */
+  const awc = sw - (sw % BLK), ahc = sh - (sh % BLK);
+  const gray = grayPlane(p);
+  // laplacian energy per pixel (grayscale) + frame median lap-variance
+  const lapE = new Float32Array(awc * ahc);
+  let lapSum = 0, lapSum2 = 0, lapN = 0;
+  for (let y = 1; y < ahc - 1; y++) {
+    for (let x = 1; x < awc - 1; x++) {
+      const i = y * sw + x;
+      const lap = 4 * gray[i] - gray[i - 1] - gray[i + 1] - gray[i - sw] - gray[i + sw];
+      lapE[y * awc + x] = lap * lap;
+      lapSum += lap; lapSum2 += lap * lap; lapN++;
+    }
+  }
+  const medLap = Math.max(lapSum2 / lapN - (lapSum / lapN) * (lapSum / lapN), 1e-6);
+  const bw = awc / BLK, bh = ahc / BLK;
+  const vmap = new Float32Array(bw * bh);
+  for (let by = 0; by < bh; by++) {
+    for (let bx = 0; bx < bw; bx++) {
+      let acc = 0;
+      for (let y = 0; y < BLK; y++) for (let x = 0; x < BLK; x++) {
+        acc += lapE[(by * BLK + y) * awc + bx * BLK + x];
+      }
+      vmap[by * bw + bx] = acc / (BLK * BLK);
+    }
+  }
+  const sv = boxFilterPlane(vmap.map(Math.log1p), bw, bh, 1);
+  const ring = boxFilterPlane(sv, bw, bh, 5);
+  const kArea = 11 * 11;
+  const dmap = new Float32Array(bw * bh);
+  for (let i = 0; i < bw * bh; i++) {
+    dmap[i] = (ring[i] * kArea - sv[i]) / (kArea - 1) - sv[i];
+  }
+  const dsm = boxFilterPlane(dmap, bw, bh, 3);
+  const mask = new Uint8Array(bw * bh);
+  for (let i = 0; i < bw * bh; i++) mask[i] = Math.abs(dsm[i]) >= BLUR_STEP ? 1 : 0;
+  const eroded = erodeMask(mask, bw, bh, 3);
+  for (const comp of components(eroded, bw, bh).comps) {
+    const { m, cw, ch } = compMask(comp, bw);
+    if (cw * BLK < 40 || ch * BLK < 40) continue;
+    if (cw * ch * BLK * BLK > 0.35 * AW * sh) continue;
+    // span rule
+    const touchesLR = comp.minX === 0 || comp.maxX >= bw - 1;
+    const touchesTB = comp.minY === 0 || comp.maxY >= bh - 1;
+    if (touchesLR && cw >= 0.6 * bw) continue;
+    if (touchesTB && ch >= 0.6 * bh) continue;
+    fillHoles(m, cw, ch);
+    if (sumMask(m) < 0.45 * cw * ch) continue;
+    const er = erodeMask(m, cw, ch, 1);
+    const erSum = sumMask(er);
+    if (erSum < 0.5 * sumMask(m) || erSum < 40) continue;
+    // interior texture bounds
+    let med = [];
+    for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) {
+      if (er[y * cw + x]) med.push(vmap[(comp.minY + y) * bw + (comp.minX + x)]);
+    }
+    med.sort((a, b) => a - b);
+    const imed = med[med.length >> 1];
+    if (imed < BLUR_MIN_TEX || imed > BLUR_MAX_TEX_FRAC * medLap) continue;
+    // overlap with pixel boxes -> skip
+    const x0 = comp.minX * BLK, y0 = comp.minY * BLK;
+    const x1 = (comp.maxX + 1) * BLK, y1 = (comp.maxY + 1) * BLK;
+    let overlap = 0;
+    for (const pb of pxBoxesA) {
+      const ix = Math.min(x1, pb.x1) - Math.max(x0, pb.x0);
+      const iy = Math.min(y1, pb.y1) - Math.max(y0, pb.y0);
+      if (ix > 0 && iy > 0) overlap = Math.max(overlap, ix * iy);
+    }
+    if (overlap > 0.2 * (x1 - x0) * (y1 - y0)) continue;
+    const ex0 = Math.max(0, x0 - 3 * BLK), ey0 = Math.max(0, y0 - 3 * BLK);
+    const ex1 = Math.min(sw, x1 + 3 * BLK), ey1 = Math.min(sh, y1 + 3 * BLK);
+    const fx0 = Math.max(0, Math.round(ex0 / s) - 10);
+    const fy0 = Math.max(0, Math.round(ey0 / s) - 10);
+    const fx1 = Math.min(W, Math.round(ex1 / s) + 10);
+    const fy1 = Math.min(H, Math.round(ey1 / s) + 10);
+    if (fx1 - fx0 >= MIN_BOX && fy1 - fy0 >= MIN_BOX) {
+      boxes.push({ x0: fx0, y0: fy0, x1: fx1, y1: fy1, cls: 'blur', g: 0 });
+    }
+  }
+  return boxes;
+}
+
+function extractRegion(id, x0, y0, w, h) {
+  // row-wise copy (rows are not contiguous in ImageData)
+  const out = new ImageData(w, h);
+  const src = id.data, dst = out.data;
+  for (let y = 0; y < h; y++) {
+    const s0 = ((y0 + y) * id.width + x0) * 4;
+    dst.set(src.subarray(s0, s0 + w * 4), y * w * 4);
+  }
+  return out;
+}
+function subPlanes(p, x0, y0, w, h) {
+  const R = new Float32Array(w * h), G = new Float32Array(w * h), B = new Float32Array(w * h);
+  for (let y = 0; y < h; y++) {
+    const src = (y0 + y) * p.w + x0, dst = y * w;
+    for (let x = 0; x < w; x++) {
+      R[dst + x] = p.R[src + x]; G[dst + x] = p.G[src + x]; B[dst + x] = p.B[src + x];
+    }
+  }
+  return { R, G, B };
+}
+function closeMask(mask, w, h) {
+  const d = dilateMask(mask, w, h, 1);
+  return erodeMask(d, w, h, 1);
+}
+function dilateMask(mask, w, h, r) {
+  const out = new Uint8Array(w * h);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      let on = 0;
+      for (let dy = -r; dy <= r && !on; dy++) {
+        const yy = clamp(y + dy, 0, h - 1);
+        for (let dx = -r; dx <= r; dx++) {
+          if (mask[yy * w + clamp(x + dx, 0, w - 1)]) { on = 1; break; }
+        }
+      }
+      out[y * w + x] = on;
+    }
+  }
+  return out;
+}
+function sumMask(m) { let s = 0; for (let i = 0; i < m.length; i++) s += m[i]; return s; }
+
+/* ---- restoration ------------------------------------------------------ */
+function refineRect(p) {
+  // exact mosaic rectangle inside a detection-box-local plane, scanning
+  // grids DESCENDING and phases: returns { rect, g } where the rect is
+  // grid-aligned by construction. Any divisor of the true grid is also
+  // uniform, but descending order reaches the true grid first.
+  const w = p.w, h = p.h;
+  for (const g of GRIDS_DESC) {
+    for (const oy of [0, g / 3 | 0, 2 * g / 3 | 0]) {
+      for (const ox of [0, g / 3 | 0, 2 * g / 3 | 0]) {
+        const gh = ((h - oy) / g) | 0, gw = ((w - ox) / g) | 0;
+        if (gh < 2 || gw < 2) continue;
+        const uni = new Uint8Array(gh * gw);
+        const means = new Float64Array(gh * gw);
+        const sumsC = new Float64Array(gh * gw * 3);
+        let nUni = 0;
+        for (let y = oy; y < oy + gh * g; y++) {
+          for (let x = ox; x < ox + gw * g; x++) {
+            const i = y * w + x;
+            const ci = (((y - oy) / g) | 0) * gw + (((x - ox) / g) | 0);
+            sumsC[ci * 3] += p.R[i]; sumsC[ci * 3 + 1] += p.G[i]; sumsC[ci * 3 + 2] += p.B[i];
+            means[ci] += 0.299 * p.R[i] + 0.587 * p.G[i] + 0.114 * p.B[i];
+          }
+        }
+        for (let ci = 0; ci < gh * gw; ci++) {
+          const mr = sumsC[ci * 3] / (g * g), mg = sumsC[ci * 3 + 1] / (g * g),
+                mb = sumsC[ci * 3 + 2] / (g * g);
+          means[ci] /= g * g;
+          let e = 0;
+          const cy0 = oy + ((ci / gw) | 0) * g, cx0 = ox + (ci % gw) * g;
+          for (let y = cy0; y < cy0 + g; y++) {
+            for (let x = cx0; x < cx0 + g; x++) {
+              const i = y * w + x;
+              const dR = p.R[i] - mr, dG = p.G[i] - mg, dB = p.B[i] - mb;
+              e += (dR * dR + dG * dG + dB * dB) / 3;
+            }
+          }
+          if (e / (g * g) < PIX_MAX_INTRA) { uni[ci] = 1; nUni++; }
+        }
+        if (nUni < 6) continue;
+        // uniform cells must carry structure (not a flat/blurred area)
+        let msum = 0, msum2 = 0;
+        for (let ci = 0; ci < gh * gw; ci++) {
+          if (uni[ci]) { msum += means[ci]; msum2 += means[ci] * means[ci]; }
+        }
+        if (nUni > 1) {
+          const mv = msum2 / nUni - (msum / nUni) * (msum / nUni);
+          if (mv < 40) continue;
+        }
+        const closed = closeMask(uni, gw, gh);
+        const comps = components(closed, gw, gh).comps;
+        if (!comps.length) continue;
+        let bi = 0;
+        for (let i = 1; i < comps.length; i++) if (comps[i].area > comps[bi].area) bi = i;
+        const c = comps[bi];
+        if (c.maxX - c.minX + 1 < 2 || c.maxY - c.minY + 1 < 2) continue;
+        return {
+          rect: {
+            x0: ox + c.minX * g, y0: oy + c.minY * g,
+            x1: ox + (c.maxX + 1) * g, y1: oy + (c.maxY + 1) * g
+          },
+          g
+        };
+      }
+    }
+  }
+  return null;
+}
+
+/* bicubic upsampling of the cell lattice (cubic convolution, a=-0.5) */
+function cubicWeights(t) {
+  const a = -0.5;
+  const w0 = ((a * (t + 2) - 5 * a) * (t + 2) + 8 * a) * (t + 2) - 4 * a;
+  const w1 = ((a + 2) * t - (a + 3)) * t * t + 1;
+  const w2 = ((a + 2) * (1 - t) - (a + 3)) * (1 - t) * (1 - t) + 1;
+  const w3 = 1 - w0 - w1 - w2;
+  return [w0, w1, w2, w3];
+}
+function bicubicUpsample(lat, gh, gw, outW, outH) {
+  const out = new Float32Array(outW * outH * 3);
+  const sx = outW / gw, sy = outH / gh;
+  for (let y = 0; y < outH; y++) {
+    const fy = (y + 0.5) / sy - 0.5;
+    const iy = Math.floor(fy), ty = fy - iy;
+    const wy = cubicWeights(ty);
+    for (let x = 0; x < outW; x++) {
+      const fx = (x + 0.5) / sx - 0.5;
+      const ix = Math.floor(fx), tx = fx - ix;
+      const wx = cubicWeights(tx);
+      let r = 0, g = 0, b = 0;
+      for (let m = 0; m < 4; m++) {
+        const yy = clamp(iy - 1 + m, 0, gh - 1);
+        for (let n = 0; n < 4; n++) {
+          const xx = clamp(ix - 1 + n, 0, gw - 1);
+          const wv = wy[m] * wx[n];
+          const li = (yy * gw + xx) * 3;
+          r += lat[li] * wv; g += lat[li + 1] * wv; b += lat[li + 2] * wv;
+        }
+      }
+      const o = (y * outW + x) * 3;
+      out[o] = r; out[o + 1] = g; out[o + 2] = b;
+    }
+  }
+  return out;
+}
+
+function restorePixelRegion(baseId, rect, settings, g) {
+  // baseId: ImageData of the whole frame; returns a patch for rect
+  const rx0 = rect.x0, ry0 = rect.y0, rw = rect.x1 - rect.x0, rh = rect.y1 - rect.y0;
+  const p = planesFromImageData(extractRegion(baseId, rx0, ry0, rw, rh));
+  const grid = g || settings.gridOverride || estimateGridQuick(p, rw, rh);
+  const gh = Math.max(1, Math.round(rh / grid)), gw = Math.max(1, Math.round(rw / grid));
+  const lat = new Float32Array(gh * gw * 3);
+  for (let iy = 0; iy < gh; iy++) {
+    for (let ix = 0; ix < gw; ix++) {
+      const cy0 = Math.round(iy * rh / gh), cx0 = Math.round(ix * rw / gw);
+      const cy1 = Math.min(rh, Math.round((iy + 1) * rh / gh));
+      const cx1 = Math.min(rw, Math.round((ix + 1) * rw / gw));
+      let sr = 0, sg = 0, sb = 0, n = 0;
+      for (let y = cy0; y < cy1; y++) {
+        for (let x = cx0; x < cx1; x++) {
+          const i = y * rw + x;
+          sr += p.R[i]; sg += p.G[i]; sb += p.B[i]; n++;
+        }
+      }
+      const li = (iy * gw + ix) * 3;
+      lat[li] = sr / n; lat[li + 1] = sg / n; lat[li + 2] = sb / n;
+    }
+  }
+  const up = bicubicUpsample(lat, gh, gw, rw, rh);
+  // unsharp at the lattice scale
+  const amount = settings.sharpness;
+  let final = up;
+  if (amount > 0.01) {
+    const chan = [new Float32Array(rw * rh), new Float32Array(rw * rh), new Float32Array(rw * rh)];
+    for (let c = 0; c < 3; c++) {
+      const plane = new Float32Array(rw * rh);
+      for (let i = 0; i < rw * rh; i++) plane[i] = up[i * 3 + c];
+      const bl = gaussBlurPlane(plane, rw, rh, Math.max(grid / 2, 1));
+      for (let i = 0; i < rw * rh; i++) chan[c][i] = up[i * 3 + c] + amount * (up[i * 3 + c] - bl[i]);
+    }
+    final = new Float32Array(rw * rh * 3);
+    for (let i = 0; i < rw * rh; i++) {
+      final[i * 3] = chan[0][i]; final[i * 3 + 1] = chan[1][i]; final[i * 3 + 2] = chan[2][i];
+    }
+  }
+  return { patch: final, rw, rh, g: grid };
+}
+
+function estimateGridQuick(p, w, h) {
+  // largest grid whose cells are exactly uniform (divisor grids are
+  // also uniform, so scan descending and take the first pass)
+  for (const g of GRIDS_DESC) {
+    const gh = (h / g) | 0, gw = (w / g) | 0;
+    if (gh < 2 || gw < 2) continue;
+    const sc = windowPixelScore(p.R, p.G, p.B, w, h, 0, 0, g);
+    if (sc.intra < PIX_MAX_INTRA && sc.cellVar > 40) return g;
+  }
+  return 16;
+}
+
+/* Richardson-Lucy deconvolution with gaussian PSF (per channel planes) */
+function rlDeconvolve(p, sigma, iters) {
+  const { w, h } = p;
+  const obs = [p.R, p.G, p.B];
+  const out = [new Float32Array(w * h), new Float32Array(w * h), new Float32Array(w * h)];
+  for (let c = 0; c < 3; c++) {
+    let est = obs[c].slice();
+    for (let it = 0; it < iters; it++) {
+      const conv = gaussBlurPlane(est, w, h, sigma);
+      const ratio = new Float32Array(w * h);
+      for (let i = 0; i < w * h; i++) ratio[i] = obs[c][i] / Math.max(conv[i], 1e-3);
+      const corr = gaussBlurPlane(ratio, w, h, sigma);
+      for (let i = 0; i < w * h; i++) est[i] *= corr[i];
+    }
+    out[c] = est;
+  }
+  return { R: out[0], G: out[1], B: out[2], w, h };
+}
+
+function estimateSigmaPlanes(p) {
+  const gray = grayPlane(p);
+  const { w, h } = p;
+  const widths = [];
+  const grad = new Float32Array(w * h);
+  for (let y = 0; y < h; y++) {
+    for (let x = 1; x < w; x++) {
+      grad[y * w + x] = Math.abs(gray[y * w + x] - gray[y * w + x - 1]);
+    }
+  }
+  const sorted = grad.slice().sort((a, b) => a - b);
+  const thr = sorted[(sorted.length * 0.99) | 0];
+  if (!(thr > 0)) return 4.0;
+  let count = 0;
+  for (let y = 1; y < h - 1 && count < 40; y += 3) {
+    for (let x = 8; x < w - 8 && count < 40; x += 5) {
+      if (grad[y * w + x] >= thr) {
+        let lo = x, hi = x;
+        while (lo > 0 && grad[y * w + lo] > thr * 0.15) lo--;
+        while (hi < w - 1 && grad[y * w + hi] > thr * 0.15) hi++;
+        widths.push(clamp(hi - lo, 1, 24));
+        count++;
+        x += 10;
+      }
+    }
+  }
+  if (!widths.length) return 4.0;
+  widths.sort((a, b) => a - b);
+  // gradient profile of a gaussian-blurred step is a bell: the width where
+  // it stays above 15% of its peak is ~3.9 sigma
+  return clamp(widths[widths.length >> 1] / 3.9, 1.5, 15.0);
+}
+
+/* pyramid push-pull fill from the surrounding ring */
+function pushPullFill(baseId, box, margin) {
+  const x0 = Math.max(0, box.x0 - margin), y0 = Math.max(0, box.y0 - margin);
+  const x1 = Math.min(baseId.width, box.x1 + margin);
+  const y1 = Math.min(baseId.height, box.y1 + margin);
+  const w = x1 - x0, h = y1 - y0;
+  const p = planesFromImageData(extractRegion(baseId, x0, y0, w, h));
+  const known = new Float32Array(w * h);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const gx = x0 + x, gy = y0 + y;
+      const inside = gx >= box.x0 && gx < box.x1 && gy >= box.y0 && gy < box.y1;
+      known[y * w + x] = inside ? 0 : 1;
+    }
+  }
+  // build pyramid
+  const levels = [{ R: p.R, G: p.G, B: p.B, k: known, w, h }];
+  while (levels[levels.length - 1].w > 4 && levels[levels.length - 1].h > 4) {
+    const L = levels[levels.length - 1];
+    const nw = Math.max(1, L.w >> 1), nh = Math.max(1, L.h >> 1);
+    const R = new Float32Array(nw * nh), G = new Float32Array(nw * nh);
+    const B2 = new Float32Array(nw * nh), k = new Float32Array(nw * nh);
+    for (let y = 0; y < nh; y++) {
+      for (let x = 0; x < nw; x++) {
+        let sr = 0, sg = 0, sb = 0, sk = 0;
+        for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) {
+          const yy = Math.min(L.h - 1, y * 2 + dy), xx = Math.min(L.w - 1, x * 2 + dx);
+          const i = yy * L.w + xx;
+          sk += L.k[i];
+          sr += L.R[i] * L.k[i]; sg += L.G[i] * L.k[i]; sb += L.B[i] * L.k[i];
+        }
+        const i = y * nw + x;
+        if (sk > 0) { R[i] = sr / sk; G[i] = sg / sk; B2[i] = sb / sk; }
+        k[i] = Math.min(1, sk / 2);
+      }
+    }
+    levels.push({ R, G, B: B2, k, w: nw, h: nh });
+  }
+  // seed the coarsest level fully
+  const top = levels[levels.length - 1];
+  let sr = 0, sg = 0, sb = 0, sk = 0;
+  for (let i = 0; i < top.w * top.h; i++) { sk += top.k[i]; sr += top.R[i] * top.k[i]; sg += top.G[i] * top.k[i]; sb += top.B[i] * top.k[i]; }
+  if (sk > 0) {
+    for (let i = 0; i < top.w * top.h; i++) {
+      if (top.k[i] === 0) { top.R[i] = sr / sk; top.G[i] = sg / sk; top.B[i] = sb / sk; }
+    }
+  }
+  // pull back down
+  for (let lv = levels.length - 2; lv >= 0; lv--) {
+    const fine = levels[lv], coarse = levels[lv + 1];
+    for (let y = 0; y < fine.h; y++) {
+      for (let x = 0; x < fine.w; x++) {
+        const i = y * fine.w + x;
+        if (fine.k[i] > 0) continue;
+        const fx = clamp((x + 0.5) / 2 - 0.5, 0, coarse.w - 1);
+        const fy = clamp((y + 0.5) / 2 - 0.5, 0, coarse.h - 1);
+        const x00 = Math.floor(fx), y00 = Math.floor(fy);
+        const x11 = Math.min(coarse.w - 1, x00 + 1), y11 = Math.min(coarse.h - 1, y00 + 1);
+        const tx = fx - x00, ty = fy - y00;
+        for (const ch of ['R', 'G', 'B']) {
+          const a = coarse[ch][y00 * coarse.w + x00], b = coarse[ch][y00 * coarse.w + x11];
+          const c2 = coarse[ch][y11 * coarse.w + x00], d = coarse[ch][y11 * coarse.w + x11];
+          fine[ch][i] = (a * (1 - tx) + b * tx) * (1 - ty) + (c2 * (1 - tx) + d * tx) * ty;
+        }
+        fine.k[i] = 1;
+      }
+    }
+  }
+  return { p: levels[0], x0, y0, w, h };
+}
+
+/* feathered blend of an RGB float patch into full-frame ImageData */
+function blendPatch(baseId, patch, rx0, ry0, rw, rh, feather) {
+  const fw = clamp(feather, 0, Math.min(rw, rh) / 2 - 1);
+  const d = baseId.data;
+  for (let y = 0; y < rh; y++) {
+    for (let x = 0; x < rw; x++) {
+      let alpha = 1;
+      if (fw > 0) {
+        const ax = Math.min(x / fw, (rw - 1 - x) / fw, 1);
+        const ay = Math.min(y / fw, (rh - 1 - y) / fw, 1);
+        alpha = Math.min(ax, ay);
+      }
+      const di = ((ry0 + y) * baseId.width + (rx0 + x)) * 4;
+      const pi = (y * rw + x) * 3;
+      d[di] = clamp(patch[pi] * alpha + d[di] * (1 - alpha), 0, 255);
+      d[di + 1] = clamp(patch[pi + 1] * alpha + d[di + 1] * (1 - alpha), 0, 255);
+      d[di + 2] = clamp(patch[pi + 2] * alpha + d[di + 2] * (1 - alpha), 0, 255);
+    }
+  }
+}
+
+/* restore one region on a full-frame ImageData */
+function restoreRegion(id, region, settings) {
+  const box = { x0: region.x | 0, y0: region.y | 0, x1: (region.x + region.w) | 0, y1: (region.y + region.h) | 0 };
+  const type = region.type;
+  if (type === 'pixel') {
+    const bw = box.x1 - box.x0, bh = box.y1 - box.y0;
+    const pBox = planesFromImageData(extractRegion(id, box.x0, box.y0, bw, bh));
+    const ref = refineRect(pBox);
+    let rx0, ry0, rw, rh, g;
+    if (ref) {
+      rx0 = box.x0 + ref.rect.x0; ry0 = box.y0 + ref.rect.y0;
+      rw = ref.rect.x1 - ref.rect.x0; rh = ref.rect.y1 - ref.rect.y0;
+      g = ref.g;
+    } else {
+      g = settings.gridOverride || estimateGridQuick(pBox, bw, bh);
+      rx0 = Math.max(0, box.x0 - g); ry0 = Math.max(0, box.y0 - g);
+      rw = Math.min(id.width, box.x1 + g) - rx0;
+      rh = Math.min(id.height, box.y1 + g) - ry0;
+    }
+    const { patch } = restorePixelRegion(id,
+      { x0: rx0, y0: ry0, x1: rx0 + rw, y1: ry0 + rh }, settings, g);
+    blendPatch(id, patch, rx0, ry0, rw, rh, settings.feather);
+  } else if (type === 'blur') {
+    const w = box.x1 - box.x0, h = box.y1 - box.y0;
+    const p = planesFromImageData(extractRegion(id, box.x0, box.y0, w, h));
+    const sigma = settings.sigmaOverride || estimateSigmaPlanes(p);
+    const de = rlDeconvolve(p, sigma, 15);
+    const patch = new Float32Array(w * h * 3);
+    for (let i = 0; i < w * h; i++) {
+      patch[i * 3] = de.R[i]; patch[i * 3 + 1] = de.G[i]; patch[i * 3 + 2] = de.B[i];
+    }
+    blendPatch(id, patch, box.x0, box.y0, w, h, settings.feather);
+  } else { // fill
+    const margin = 40;
+    const { p, x0, y0 } = pushPullFill(id, box, margin);
+    const patch = new Float32Array(p.w * p.h * 3);
+    for (let i = 0; i < p.w * p.h; i++) {
+      patch[i * 3] = p.R[i]; patch[i * 3 + 1] = p.G[i]; patch[i * 3 + 2] = p.B[i];
+    }
+    blendPatch(id, patch, x0, y0, p.w, p.h, settings.feather);
+  }
+}
+
+/* expose for UI */
+window.MRS = {
+  AW, detectFrame, refineRect, restoreRegion, planesFromImageData,
+  planesToImageData, estimateSigmaPlanes
+};
+})();
+</script>
+<script>
+(() => {
+'use strict';
+
+/* ============================================================== UI ==== */
+const $ = (id) => document.getElementById(id);
+const srcVideo = $('srcVideo');
+const previewCanvas = $('previewCanvas');
+const overlayCanvas = $('overlayCanvas');
+const rawCanvas = $('rawCanvas');
+const compareCanvas = $('compareCanvas');
+const outCanvas = document.createElement('canvas'); // render target
+
+const state = {
+  regions: [],       // {x, y, w, h, type}
+  drawMode: null,    // 'pixel' | 'blur' | 'fill' | null
+  dragStart: null,
+  dragNow: null,
+  rendering: false,
+  cancelFlag: false,
+  outBlob: null,
+  fps: 30,
+  duration: 0,
+  previewReady: false
+};
+
+const settings = () => ({
+  sharpness: $('setSharp').value / 100 * 0.8,
+  feather: +$('setFeather').value,
+  sigmaOverride: +$('setSigma').value === 0 ? 0 : +$('setSigma').value / 10,
+  gridOverride: +$('setGrid').value === 0 ? 0 : Math.round(+$('setGrid').value / 10)
+});
+
+/* ---------------- file loading ---------------- */
+const dropzone = $('dropzone'), fileInput = $('fileInput');
+dropzone.addEventListener('click', () => fileInput.click());
+['dragover', 'dragenter'].forEach(e =>
+  dropzone.addEventListener(e, ev => { ev.preventDefault(); dropzone.classList.add('drag'); }));
+['dragleave', 'drop'].forEach(e =>
+  dropzone.addEventListener(e, ev => { ev.preventDefault(); dropzone.classList.remove('drag'); }));
+dropzone.addEventListener('drop', ev => {
+  const f = ev.dataTransfer.files && ev.dataTransfer.files[0];
+  if (f) loadFile(f);
+});
+fileInput.addEventListener('change', () => {
+  if (fileInput.files[0]) loadFile(fileInput.files[0]);
+});
+
+function loadFile(file) {
+  if (state.rendering) return;
+  state.regions = [];
+  state.outBlob = null;
+  $('resultArea').style.display = 'none';
+  URL.revokeObjectURL(srcVideo.src);
+  srcVideo.src = URL.createObjectURL(file);
+  srcVideo.onloadedmetadata = () => {
+    state.duration = srcVideo.duration;
+    state.fps = 30;
+    const stage = $('stage');
+    stage.style.display = 'block';
+    dropzone.style.display = 'none';
+    const W = srcVideo.videoWidth, H = srcVideo.videoHeight;
+    for (const c of [previewCanvas, overlayCanvas, rawCanvas, compareCanvas, outCanvas]) {
+      c.width = W; c.height = H;
+    }
+    srcVideo.currentTime = 0;
+    estimateFps().then(fps => { state.fps = fps; });
+    drawRawFrame();
+    renderRegions();
+    $('timeLabel').textContent = '0.0s';
+  };
+}
+
+/* fps probe: play briefly and time frames */
+async function estimateFps() {
+  if (!srcVideo.requestVideoFrameCallback) return 30;
+  return new Promise((resolve) => {
+    const deltas = [];
+    let last = null, n = 0;
+    const onFrame = (now, meta) => {
+      if (last !== null) deltas.push(meta.mediaTime - last);
+      last = meta.mediaTime;
+      if (++n < 12 && !srcVideo.ended) {
+        srcVideo.requestVideoFrameCallback(onFrame);
+      } else {
+        srcVideo.pause();
+        srcVideo.currentTime = 0;
+        deltas.sort((a, b) => a - b);
+        const med = deltas[(deltas.length / 2) | 0];
+        resolve(med > 0.001 ? clamp(Math.round(1 / med), 10, 60) : 30);
+      }
+    };
+    srcVideo.muted = true;
+    srcVideo.requestVideoFrameCallback(onFrame);
+    srcVideo.play().catch(() => { srcVideo.pause(); resolve(30); });
+  });
+}
+
+/* ---------------- playback & frame drawing ---------------- */
+function drawRawFrame() {
+  const ctx = previewCanvas.getContext('2d');
+  ctx.drawImage(srcVideo, 0, 0, previewCanvas.width, previewCanvas.height);
+  drawOverlay();
+}
+function seekTo(t) {
+  return new Promise((resolve) => {
+    const done = () => { srcVideo.removeEventListener('seeked', done); resolve(); };
+    srcVideo.addEventListener('seeked', done);
+    srcVideo.currentTime = Math.min(Math.max(t, 0), Math.max(state.duration - 0.001, 0));
+  });
+}
+$('btnPlay').addEventListener('click', () => {
+  if (srcVideo.paused) { srcVideo.play(); $('btnPlay').textContent = '⏸ Pause'; }
+  else { srcVideo.pause(); $('btnPlay').textContent = '▶ Play'; }
+});
+srcVideo.addEventListener('timeupdate', () => {
+  if (state.duration > 0) {
+    $('seekBar').value = Math.round(srcVideo.currentTime / state.duration * 1000);
+    $('timeLabel').textContent = srcVideo.currentTime.toFixed(1) + 's';
+  }
+});
+$('seekBar').addEventListener('input', () => {
+  if (state.duration > 0 && !state.rendering) {
+    srcVideo.currentTime = $('seekBar').value / 1000 * state.duration;
+  }
+});
+srcVideo.addEventListener('seeked', () => { drawRawFrame(); });
+
+/* ---------------- overlay & region drawing ---------------- */
+const COLORS = { pixel: '#ffb454', blur: '#6c8cff', fill: '#37d0a2' };
+function drawOverlay() {
+  const ctx = overlayCanvas.getContext('2d');
+  const W = overlayCanvas.width, H = overlayCanvas.height;
+  ctx.clearRect(0, 0, W, H);
+  const lw = Math.max(2, Math.round(W / 480));
+  ctx.lineWidth = lw;
+  ctx.font = `${Math.max(12, Math.round(W / 40))}px sans-serif`;
+  for (let i = 0; i < state.regions.length; i++) {
+    const r = state.regions[i];
+    ctx.strokeStyle = COLORS[r.type] || '#fff';
+    ctx.strokeRect(r.x, r.y, r.w, r.h);
+    ctx.fillStyle = COLORS[r.type] || '#fff';
+    ctx.fillText(`#${i + 1} ${r.type}`, r.x + 4, Math.max(14, r.y - 6));
+  }
+  if (state.dragStart && state.dragNow && state.drawMode) {
+    const r = normRect(state.dragStart, state.dragNow);
+    ctx.strokeStyle = COLORS[state.drawMode] || '#fff';
+    ctx.setLineDash([8, 6]);
+    ctx.strokeRect(r.x, r.y, r.w, r.h);
+    ctx.setLineDash([]);
+  }
+}
+function normRect(a, b) {
+  return { x: Math.min(a.x, b.x), y: Math.min(a.y, b.y),
+           w: Math.abs(a.x - b.x), h: Math.abs(a.y - b.y) };
+}
+function canvasCoords(ev) {
+  const rect = overlayCanvas.getBoundingClientRect();
+  const sx = overlayCanvas.width / rect.width;
+  const sy = overlayCanvas.height / rect.height;
+  return { x: (ev.clientX - rect.left) * sx, y: (ev.clientY - rect.top) * sy };
+}
+overlayCanvas.addEventListener('pointerdown', (ev) => {
+  if (!state.drawMode) return;
+  overlayCanvas.setPointerCapture(ev.pointerId);
+  state.dragStart = canvasCoords(ev);
+  state.dragNow = state.dragStart;
+});
+overlayCanvas.addEventListener('pointermove', (ev) => {
+  if (!state.dragStart) return;
+  state.dragNow = canvasCoords(ev);
+  drawOverlay();
+});
+overlayCanvas.addEventListener('pointerup', (ev) => {
+  if (!state.dragStart) return;
+  const r = normRect(state.dragStart, canvasCoords(ev));
+  state.dragStart = null; state.dragNow = null;
+  if (r.w >= 12 && r.h >= 12) {
+    state.regions.push({ x: Math.round(r.x), y: Math.round(r.y),
+                         w: Math.round(r.w), h: Math.round(r.h), type: state.drawMode });
+    renderRegions();
+    renderPreview();
+  } else {
+    drawOverlay();
+  }
+});
+for (const [btn, mode] of [['btnDrawPixel', 'pixel'], ['btnDrawBlur', 'blur'], ['btnDrawFill', 'fill']]) {
+  $(btn).addEventListener('click', () => {
+    state.drawMode = state.drawMode === mode ? null : mode;
+    for (const [b, m] of [['btnDrawPixel', 'pixel'], ['btnDrawBlur', 'blur'], ['btnDrawFill', 'fill']]) {
+      $(b).classList.toggle('drawmode', state.drawMode === m);
+    }
+    overlayCanvas.style.cursor = state.drawMode ? 'crosshair' : 'default';
+  });
+}
+$('btnClear').addEventListener('click', () => {
+  state.regions = [];
+  renderRegions();
+  drawOverlay();
+  renderPreview();
+});
+
+function renderRegions() {
+  const list = $('regionList');
+  list.innerHTML = '';
+  state.regions.forEach((r, i) => {
+    const chip = document.createElement('div');
+    chip.className = 'region-chip';
+    const dot = COLORS[r.type];
+    chip.innerHTML =
+      `<span style="color:${dot}; font-weight:700">#${i + 1}</span>` +
+      `<select data-i="${i}" class="typeSel">
+         <option value="pixel"${r.type === 'pixel' ? ' selected' : ''}>pixel mosaic</option>
+         <option value="blur"${r.type === 'blur' ? ' selected' : ''}>gaussian blur</option>
+         <option value="fill"${r.type === 'fill' ? ' selected' : ''}>fill (inpaint)</option>
+       </select>` +
+      `<span class="coords">${r.w}×${r.h} @ (${r.x}, ${r.y})</span>` +
+      `<span class="spacer"></span>`;
+    const del = document.createElement('button');
+    del.className = 'small danger';
+    del.textContent = '✕';
+    del.addEventListener('click', () => {
+      state.regions.splice(i, 1);
+      renderRegions();
+      drawOverlay();
+      renderPreview();
+    });
+    chip.appendChild(del);
+    list.appendChild(chip);
+    chip.querySelector('.typeSel').addEventListener('change', (ev) => {
+      r.type = ev.target.value;
+      renderRegions();
+      drawOverlay();
+      renderPreview();
+    });
+  });
+}
+
+/* ---------------- auto-detection ---------------- */
+const analysisCanvas = document.createElement('canvas');
+const analysisCtx = analysisCanvas.getContext('2d', { willReadFrequently: true });
+
+$('btnDetect').addEventListener('click', async () => {
+  if (state.rendering || !srcVideo.videoWidth) return;
+  const btn = $('btnDetect');
+  btn.disabled = true;
+  btn.textContent = 'Scanning…';
+  const wasTime = srcVideo.currentTime;
+  const W = srcVideo.videoWidth, H = srcVideo.videoHeight;
+  analysisCanvas.width = AW;
+  analysisCanvas.height = Math.round(H * AW / W);
+  const votes = [];
+  const N = 6;
+  for (let k = 0; k < N; k++) {
+    const t = state.duration * k / (N - 1) + 1e-3;
+    await seekTo(Math.min(t, state.duration - 0.01));
+    analysisCtx.drawImage(srcVideo, 0, 0, analysisCanvas.width, analysisCanvas.height);
+    const id = analysisCtx.getImageData(0, 0, analysisCanvas.width, analysisCanvas.height);
+    votes.push(...window.MRS.detectFrame(id, W, H));
+  }
+  await seekTo(wasTime);
+  // same-class overlap merge, keep boxes hit in >= 3 samples
+  const kept = [];
+  for (const b of votes) {
+    const overlaps = (o) => b.cls === o.cls && b.x0 < o.x1 && b.x1 > o.x0 && b.y0 < o.y1 && b.y1 > o.y0;
+    if (kept.some(overlaps)) continue;
+    const hits = votes.filter(overlaps).length;
+    if (hits >= 3) kept.push(b);
+  }
+  for (const b of kept) {
+    state.regions.push({ x: b.x0, y: b.y0, w: b.x1 - b.x0, h: b.y1 - b.y0,
+                         type: b.cls, g: b.g || undefined });
+  }
+  btn.disabled = false;
+  btn.textContent = '✨ Auto-detect';
+  renderRegions();
+  drawOverlay();
+  if (kept.length) renderPreview();
+});
+
+/* ---------------- preview processing ---------------- */
+function processFrameData(id) {
+  for (const r of state.regions) {
+    window.MRS.restoreRegion(id, { x: r.x, y: r.y, w: r.w, h: r.h, type: r.type }, settings());
+  }
+  return id;
+}
+function renderPreview() {
+  if (!srcVideo.videoWidth) return;
+  const W = previewCanvas.width, H = previewCanvas.height;
+  const ctx = previewCanvas.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(srcVideo, 0, 0, W, H);
+  if (!state.regions.length) { drawOverlay(); return; }
+  let id;
+  try { id = ctx.getImageData(0, 0, W, H); }
+  catch (e) { return; }
+  id = processFrameData(id);
+  // before/after compare canvases
+  rawCanvas.getContext('2d').drawImage(srcVideo, 0, 0, W, H);
+  ctx.putImageData(id, 0, 0);
+  compareCanvas.getContext('2d').drawImage(previewCanvas, 0, 0);
+  $('compareWrap').style.display = 'block';
+  drawOverlay();
+}
+$('btnPreview').addEventListener('click', () => {
+  if (!state.rendering) renderPreview();
+});
+for (const id2 of ['setSharp', 'setFeather', 'setSigma', 'setGrid']) {
+  $(id2).addEventListener('input', () => { syncLabels(); if (!state.rendering) renderPreview(); });
+}
+function syncLabels() {
+  $('valSharp').textContent = ($('setSharp').value / 100 * 0.8).toFixed(2);
+  $('valFeather').textContent = $('setFeather').value + ' px';
+  const sv = +$('setSigma').value;
+  $('valSigma').textContent = sv === 0 ? 'auto' : (sv / 10).toFixed(1);
+  const gv = +$('setGrid').value;
+  $('valGrid').textContent = gv === 0 ? 'auto' : Math.round(gv / 10);
+}
+syncLabels();
+$('wipeSlider').addEventListener('input', () => {
+  const pct = 100 - $('wipeSlider').value;
+  compareCanvas.style.clipPath = `inset(0 ${pct}% 0 0)`;
+});
+compareCanvas.style.clipPath = 'inset(0 50% 0 0)';
+
+/* ---------------- full render ---------------- */
+function pickMime() {
+  const cands = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
+  for (const c of cands) {
+    if (window.MediaRecorder && MediaRecorder.isTypeSupported(c)) return c;
+  }
+  return '';
+}
+$('btnRender').addEventListener('click', () => {
+  if (state.rendering || !srcVideo.videoWidth || !state.regions.length) return;
+  const withAudio = $('setAudio').checked;
+  if (withAudio) renderRealtime();
+  else renderOffline();
+});
+$('btnCancel').addEventListener('click', () => { state.cancelFlag = true; });
+
+function setProgress(p, msg) {
+  $('progressWrap').style.display = 'block';
+  $('progressFill').style.width = Math.round(p * 100) + '%';
+  if (msg) $('statusLine').textContent = msg;
+}
+function finishRender(blob, note) {
+  state.rendering = false;
+  $('btnCancel').style.display = 'none';
+  $('btnRender').disabled = false;
+  if (state.outBlob) URL.revokeObjectURL(state.outBlob);
+  state.outBlob = blob;
+  const url = URL.createObjectURL(blob);
+  $('outVideo').src = url;
+  $('downloadLink').href = url;
+  $('resultArea').style.display = 'block';
+  $('resultMeta').textContent =
+    `${(blob.size / 1048576).toFixed(1)} MB · ${state.fps} fps · ${note || ''}`;
+  $('resultArea').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+async function renderOffline() {
+  state.rendering = true;
+  state.cancelFlag = false;
+  $('btnRender').disabled = true;
+  $('btnCancel').style.display = 'inline-block';
+  const W = srcVideo.videoWidth, H = srcVideo.videoHeight;
+  const fps = state.fps;
+  const nFrames = Math.max(1, Math.floor(state.duration * fps));
+  const ctx = outCanvas.getContext('2d', { willReadFrequently: true });
+  const stream = outCanvas.captureStream(0);
+  const track = stream.getVideoTracks()[0];
+  const mimeType = pickMime();
+  let rec;
+  try {
+    rec = new MediaRecorder(stream, mimeType ? { mimeType, videoBitsPerSecond: 12e6 } : undefined);
+  } catch (e) {
+    setProgress(0, 'MediaRecorder unavailable in this browser.');
+    state.rendering = false;
+    $('btnRender').disabled = false;
+    $('btnCancel').style.display = 'none';
+    return;
+  }
+  const chunks = [];
+  rec.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
+  const done = new Promise((res) => { rec.onstop = res; });
+  rec.start();
+  const wasTime = srcVideo.currentTime;
+  for (let i = 0; i < nFrames; i++) {
+    if (state.cancelFlag) break;
+    await seekTo(i / fps);
+    ctx.drawImage(srcVideo, 0, 0, W, H);
+    const id = ctx.getImageData(0, 0, W, H);
+    processFrameData(id);
+    ctx.putImageData(id, 0, 0);
+    if (track.requestFrame) track.requestFrame();
+    else if (stream.requestFrame) stream.requestFrame();
+    if (i % 3 === 0 || i === nFrames - 1) {
+      setProgress(i / nFrames, `Rendering frame ${i + 1}/${nFrames} — the video is processed locally, this takes a moment.`);
+      await new Promise(r => setTimeout(r, 0));
+    }
+  }
+  setProgress(1, 'Finalizing…');
+  rec.stop();
+  await done;
+  await seekTo(wasTime);
+  if (state.cancelFlag) {
+    setProgress(0, 'Cancelled.');
+  } else {
+    finishRender(new Blob(chunks, { type: 'video/webm' }),
+      `${nFrames} frames, video-only (audio can be muxed back with ffmpeg)`);
+    setProgress(1, 'Done ✓');
+  }
+}
+
+async function renderRealtime() {
+  state.rendering = true;
+  state.cancelFlag = false;
+  $('btnRender').disabled = true;
+  $('btnCancel').style.display = 'inline-block';
+  const W = srcVideo.videoWidth, H = srcVideo.videoHeight;
+  const ctx = outCanvas.getContext('2d', { willReadFrequently: true });
+  const vStream = outCanvas.captureStream(30);
+  let stream = vStream;
+  try {
+    const withAudio = srcVideo.captureStream();
+    const aTracks = withAudio.getAudioTracks();
+    if (aTracks.length) stream = new MediaStream([...vStream.getVideoTracks(), ...aTracks]);
+  } catch (e) { /* no audio capture available */ }
+  const mimeType = pickMime();
+  const rec = new MediaRecorder(stream, mimeType ? { mimeType, videoBitsPerSecond: 12e6 } : undefined);
+  const chunks = [];
+  rec.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
+  const done = new Promise((res) => { rec.onstop = res; });
+  let nShown = 0;
+  const onFrame = () => {
+    if (state.cancelFlag || srcVideo.ended) return;
+    ctx.drawImage(srcVideo, 0, 0, W, H);
+    const id = ctx.getImageData(0, 0, W, H);
+    processFrameData(id);
+    ctx.putImageData(id, 0, 0);
+    nShown++;
+    if (nShown % 10 === 0) {
+      setProgress(srcVideo.currentTime / Math.max(state.duration, 0.01),
+        `Rendering in real time (${srcVideo.currentTime.toFixed(1)}s)`);
+    }
+    if (srcVideo.requestVideoFrameCallback) srcVideo.requestVideoFrameCallback(onFrame);
+  };
+  srcVideo.currentTime = 0;
+  rec.start();
+  srcVideo.requestVideoFrameCallback(onFrame);
+  await srcVideo.play();
+  await new Promise((res) => {
+    const onEnd = () => { srcVideo.removeEventListener('ended', onEnd); res(); };
+    srcVideo.addEventListener('ended', onEnd);
+    const poll = setInterval(() => {
+      if (state.cancelFlag || srcVideo.ended) { clearInterval(poll); res(); }
+    }, 250);
+  });
+  rec.stop();
+  await done;
+  srcVideo.pause();
+  if (state.cancelFlag) setProgress(0, 'Cancelled.');
+  else finishRender(new Blob(chunks, { type: 'video/webm' }), 'realtime render with audio');
+}
+})();
+</script>
+</body>
+</html>
