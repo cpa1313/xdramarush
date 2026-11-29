@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Video Deblur &amp; Sharpen</title>
+<style>
+  :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+  body { max-width: 960px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 1.3rem; }
+  .note { font-size: .9rem; opacity: .8; border-left: 3px solid #888; padding-left: 10px; }
+  canvas { width: 100%; background: #000; border-radius: 8px; margin-top: 12px; }
+  .row { display: grid; grid-template-columns: 150px 1fr 50px; align-items: center; gap: 8px; margin: 6px 0; }
+  button { padding: 8px 14px; margin-right: 8px; cursor: pointer; }
+  video { display: none; }
+</style>
+</head>
+<body>
+<h1>Video Deblur &amp; Sharpen</h1>
+<p class="note">
+  This applies smoothing, unsharp-mask sharpening and contrast. It makes blurry or blocky
+  footage look cleaner, but it <b>cannot recover details that mosaic/blur removed</b> —
+  that information is gone. For best results, re-export from your original, unblurred file.
+</p>
+
+<input type="file" id="file" accept="video/*">
+<canvas id="c"></canvas>
+<video id="v" playsinline muted loop></video>
+
+<div id="controls">
+  <div class="row"><label>Block smoothing</label><input type="range" id="smooth" min="0" max="16" step="0.5" value="4"><span id="smoothV"></span></div>
+  <div class="row"><label>Sharpen amount</label><input type="range" id="amount" min="0" max="6" step="0.1" value="1.5"><span id="amountV"></span></div>
+  <div class="row"><label>Sharpen radius</label><input type="range" id="blur" min="0.5" max="8" step="0.1" value="2"><span id="blurV"></span></div>
+  <div class="row"><label>Contrast</label><input type="range" id="contrast" min="0.5" max="2" step="0.05" value="1.1"><span id="contrastV"></span></div>
+</div>
+
+<p>
+  <button id="play">Play / Pause</button>
+  <button id="rec" disabled>Process &amp; download</button>
+  <span id="status"></span>
+</p>
+
+<script>
+const $ = id => document.getElementById(id);
+const video = $('v'), canvas = $('c'), status = $('status');
+const gl = canvas.getContext('webgl', { preserveDrawingBuffer: true });
+
+const vs = `attribute vec2 p; varying vec2 uv;
+void main(){ uv = vec2(p.x*.5+.5, .5-p.y*.5); gl_Position = vec4(p,0.,1.); }`;
+const fs = `precision mediump float;
+uniform sampler2D t; uniform vec2 px;
+uniform float uBlur, uAmount, uSmooth, uContrast;
+varying vec2 uv;
+vec3 blurAt(float s){
+  vec3 sum = vec3(0.); float ws = 0.;
+  for (int y=-3; y<=3; y++) for (int x=-3; x<=3; x++){
+    vec2 o = vec2(float(x), float(y));
+    float w = exp(-dot(o,o)/4.5);
+    sum += w * texture2D(t, uv + o*s*px).rgb; ws += w;
+  }
+  return sum/ws;
+}
+void main(){
+  vec3 orig = texture2D(t, uv).rgb;
+  vec3 base = uSmooth > 0.01 ? blurAt(uSmooth/2.) : orig;
+  vec3 detail = orig - blurAt(uBlur);
+  vec3 c = base + uAmount*detail;
+  c = (c - .5)*uContrast + .5;
+  gl_FragColor = vec4(clamp(c,0.,1.),1.);
+}`;
+function sh(type, src){ const s = gl.createShader(type); gl.shaderSource(s,src); gl.compileShader(s);
+  if(!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw gl.getShaderInfoLog(s); return s; }
+const prog = gl.createProgram();
+gl.attachShader(prog, sh(gl.VERTEX_SHADER, vs));
+gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, fs));
+gl.linkProgram(prog); gl.useProgram(prog);
+const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+const loc = gl.getAttribLocation(prog,'p'); gl.enableVertexAttribArray(loc);
+gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+for (const [k,v] of [[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],
+  [gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D,k,v);
+const U = n => gl.getUniformLocation(prog, n);
+
+const sliders = { smooth:'uSmooth', amount:'uAmount', blur:'uBlur', contrast:'uContrast' };
+for (const id in sliders){ $(id).oninput = () => $(id+'V').textContent = $(id).value; $(id).oninput(); }
+
+function draw(){
+  if (video.readyState < 2) return;
+  gl.viewport(0,0,canvas.width,canvas.height);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,video);
+  gl.uniform2f(U('px'), 1/canvas.width, 1/canvas.height);
+  for (const id in sliders) gl.uniform1f(U(sliders[id]), parseFloat($(id).value));
+  gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+}
+(function loop(){ draw(); requestAnimationFrame(loop); })();
+
+$('file').onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  video.src = URL.createObjectURL(f);
+  video.onloadedmetadata = () => {
+    canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+    $('rec').disabled = false; video.play();
+  };
+};
+$('play').onclick = () => video.paused ? video.play() : video.pause();
+
+$('rec').onclick = async () => {
+  video.loop = false; video.muted = false; video.currentTime = 0;
+  const stream = canvas.captureStream(30);
+  try { video.captureStream().getAudioTracks().forEach(t => stream.addTrack(t)); } catch(_) {}
+  const mime = ['video/webm;codecs=vp9,opus','video/webm'].find(m => MediaRecorder.isTypeSupported(m));
+  const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 12e6 });
+  const chunks = []; rec.ondataavailable = e => chunks.push(e.data);
+  rec.onstop = () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(chunks, {type:'video/webm'}));
+    a.download = 'processed.webm'; a.click();
+    status.textContent = 'Done.'; video.loop = true; video.muted = true;
+  };
+  video.onended = () => rec.stop();
+  rec.start(); await video.play();
+  status.textContent = 'Processing in real time… keep this tab open.';
+};
+</script>
+</body>
+</html>
