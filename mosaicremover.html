@@ -12,7 +12,8 @@
   canvas { width: 100%; background: #000; border-radius: 8px; margin-top: 12px; }
   .row { display: grid; grid-template-columns: 150px 1fr 50px; align-items: center; gap: 8px; margin: 6px 0; }
   button { padding: 8px 14px; margin-right: 8px; cursor: pointer; }
-  video { display: none; }
+  video { position: fixed; width: 2px; height: 2px; opacity: 0; pointer-events: none; }
+  #msg { font-weight: bold; margin-top: 8px; }
 </style>
 </head>
 <body>
@@ -24,6 +25,8 @@
 </p>
 
 <input type="file" id="file" accept="video/*">
+<div id="msg">Step 1: choose a video file above.</div>
+<label><input type="checkbox" id="orig"> Show ORIGINAL (compare before/after)</label>
 <canvas id="c"></canvas>
 <video id="v" playsinline muted loop></video>
 
@@ -49,7 +52,7 @@ const vs = `attribute vec2 p; varying vec2 uv;
 void main(){ uv = vec2(p.x*.5+.5, .5-p.y*.5); gl_Position = vec4(p,0.,1.); }`;
 const fs = `precision mediump float;
 uniform sampler2D t; uniform vec2 px;
-uniform float uBlur, uAmount, uSmooth, uContrast;
+uniform float uBlur, uAmount, uSmooth, uContrast, uOn;
 varying vec2 uv;
 vec3 blurAt(float s){
   vec3 sum = vec3(0.); float ws = 0.;
@@ -62,6 +65,7 @@ vec3 blurAt(float s){
 }
 void main(){
   vec3 orig = texture2D(t, uv).rgb;
+  if (uOn < .5) { gl_FragColor = vec4(orig,1.); return; }
   vec3 base = uSmooth > 0.01 ? blurAt(uSmooth/2.) : orig;
   vec3 detail = orig - blurAt(uBlur);
   vec3 c = base + uAmount*detail;
@@ -91,6 +95,7 @@ function draw(){
   gl.viewport(0,0,canvas.width,canvas.height);
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,video);
   gl.uniform2f(U('px'), 1/canvas.width, 1/canvas.height);
+  gl.uniform1f(U('uOn'), $('orig').checked ? 0 : 1);
   for (const id in sliders) gl.uniform1f(U(sliders[id]), parseFloat($(id).value));
   gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
 }
@@ -98,12 +103,19 @@ function draw(){
 
 $('file').onchange = e => {
   const f = e.target.files[0]; if (!f) return;
-  video.src = URL.createObjectURL(f);
+  $('msg').textContent = 'Loading video…';
   video.onloadedmetadata = () => {
     canvas.width = video.videoWidth; canvas.height = video.videoHeight;
-    $('rec').disabled = false; video.play();
+    $('rec').disabled = false;
+    video.play().then(
+      () => $('msg').textContent = 'Playing. Tick "Show ORIGINAL" to compare, then move the sliders.',
+      err => $('msg').textContent = 'Click Play / Pause to start. (' + err.name + ')');
   };
+  video.onerror = () => $('msg').textContent =
+    'Your browser cannot play this video format. Try an MP4 (H.264) file or use Chrome.';
+  video.src = URL.createObjectURL(f);
 };
+window.onerror = m => $('msg').textContent = 'Error: ' + m;
 $('play').onclick = () => video.paused ? video.play() : video.pause();
 
 $('rec').onclick = async () => {
