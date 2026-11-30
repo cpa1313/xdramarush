@@ -1,5 +1,27 @@
 [
 {
+  "id": 129258,
+  "title": "Day shift ward",
+  "slug": "day-shift-ward",
+  "platform": "piantube",
+  "episodes": 4,
+  "cover": "https://img1.souavzyw.vip/upload/vod/20261107-1/dd0fa1ebb333890cdbb62f18e16da69b.jpg",
+  "description": "Day shift ward is a 2026 Mainland China title in the AI Short Drama category.",
+  "about": "",
+"genres": ["Unc3ns0r3d"],
+  "rating": null,
+  "releaseDate": "2026-01-01",
+  "dubbed": false,
+  "source": "piantube",
+  "urls": [
+   "https://sm4.tsbfzy.com/202611/06/D6RBbaLFY27/video/index.m3u8",
+   "https://sm4.tsbfzy.com/202611/06/LnHLfZj91w7/video/index.m3u8",
+   "https://sm4.tsbfzy.com/202611/06/hfcVFxRkHn7/video/index.m3u8",
+   "https://sm4.tsbfzy.com/202611/06/3RhRuEiqJK7/video/index.m3u8"
+  ],
+  "dateAdded": "2026-11-30T15:29:03.808Z"
+ },
+{
   "id": 129026,
   "title": "Lie",
   "slug": "Lie",
