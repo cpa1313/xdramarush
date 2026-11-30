@@ -1,5 +1,27 @@
 [
 {
+  "id": 131127,
+  "title": "Magic Phone",
+  "slug": "magic-phone",
+  "platform": "piano",
+  "episodes": 3,
+  "cover": "https://img1.souavzyw.vip/upload/vod/20261127-1/643c1e6c9d2c31788dfd4e233a464941.jpg",
+  "description": "Magic Phone is a 2026 Mainland China title in the AI ​​Short Drama category.",
+  "about": "",
+ "genres": ["Unc3ns0r3d"],
+  ],
+  "rating": null,
+  "releaseDate": "2026-01-01",
+  "dubbed": false,
+  "source": "piano",
+  "urls": [
+   "https://sm4.tsbfzy.com/202611/23/kFPBpjqKEk7/video/index.m3u8",
+   "https://sm4.tsbfzy.com/202611/28/s1xYH3jriu7/video/index.m3u8",
+   "https://sm4.tsbfzy.com/202611/28/FbnUhnSm8u7/video/index.m3u8"
+  ],
+  "dateAdded": "2026-11-30T13:52:40.823Z"
+ },
+{
   "id": 4,
   "title": "Secret Toy 2",
   "slug": "secret-toy-2",
