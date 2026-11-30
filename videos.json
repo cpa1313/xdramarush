@@ -1,5 +1,28 @@
 [
 {
+  "id": 129026,
+  "title": "Lie",
+  "slug": "Lie",
+  "platform": "piano",
+  "episodes": 5,
+  "cover": "https://img1.souavzyw.vip/upload/vod/20261104-1/3bb070ce6a36ad0fe48f9302f3562ca2.webp",
+  "description": "Lie is a 2026 Mainland China title in the AI Short Drama category.",
+  "about": "",
+"genres": ["Unc3ns0r3d"],
+  "rating": null,
+  "releaseDate": "2026-01-01",
+  "dubbed": false,
+  "source": "piano",
+  "urls": [
+   "https://sm4.tsbfzy.com/202611/03/dzhbDaznCH7/video/index.m3u8",
+   "https://sm4.tsbfzy.com/202611/03/4qAkAwU22f7/video/index.m3u8",
+   "https://sm4.tsbfzy.com/202611/03/jEqZxknfxi7/video/index.m3u8",
+   "https://sm4.tsbfzy.com/202611/03/HvGUUdftWd7/video/index.m3u8",
+   "https://sm4.tsbfzy.com/202611/03/Ud7rqEhgpx7/video/index.m3u8"
+  ],
+  "dateAdded": "2026-11-30T15:25:50.985Z"
+ },
+{
   "id": 129027,
   "title": "electric tool",
   "slug": "electric-tool",
