@@ -157,6 +157,15 @@
         .sort-tab:hover { color: var(--text-primary); }
         .sort-tab.active { background: linear-gradient(180deg, #ffc94d, #ff8a1e); color: #201303; box-shadow: 0 2px 12px rgba(255,138,30,0.35); }
 
+        /* Pagination — ported from aistream (fulldrama.stream) */
+        .pagination { display: flex; justify-content: center; align-items: center; gap: 0.5rem; margin-top: 3rem; flex-wrap: wrap; }
+        .page-btn { min-width: 45px; height: 45px; display: flex; align-items: center; justify-content: center; background: var(--bg-secondary); color: var(--text-primary); border: 1px solid #333; border-radius: 8px; cursor: pointer; transition: all 0.2s; font-size: 1rem; font-weight: 500; padding: 0 0.75rem; font-family: inherit; }
+        .page-btn:hover:not(:disabled):not(.active) { background: #2a2a2a; border-color: #555; transform: translateY(-2px); }
+        .page-btn.active { background: var(--accent); border-color: var(--accent); color: white; font-weight: bold; }
+        .page-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+        .page-btn.arrow { font-size: 1.2rem; font-weight: bold; }
+        .page-ellipsis { color: var(--text-secondary); font-size: 1.2rem; padding: 0 0.5rem; }
+
         .drama-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 1.25rem; }
         .drama-card { position: relative; text-decoration: none; color: inherit; background: var(--bg-secondary); border-radius: 10px; overflow: hidden; transition: transform 0.2s, box-shadow 0.2s; display: block; }
         .drama-card:hover { transform: translateY(-5px); box-shadow: 0 8px 25px rgba(0,0,0,0.5); }
@@ -238,7 +247,7 @@
         </div>
         <h2 id="sectionTitle" style="margin-bottom: 1.5rem;">Popular Dramas</h2>
         <div class="drama-grid" id="dramaGrid"></div>
-        <div class="pagination" id="paginationControls" style="display:flex;gap:0.4rem;justify-content:center;margin-top:1.5rem;flex-wrap:wrap;"></div>
+        <div class="pagination" id="paginationControls"></div>
         <div id="genreBarBottom" class="genre-bar-bottom"></div>
 
         <section class="faq-section" aria-label="Frequently asked questions">
