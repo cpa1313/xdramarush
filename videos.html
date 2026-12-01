@@ -90,6 +90,14 @@
         .back-btn { display: inline-flex; align-items: center; gap: 0.5rem; background: transparent; border: 1px solid var(--text-secondary); color: var(--text-primary); padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer; margin-bottom: 1.5rem; text-decoration: none; transition: all 0.2s; }
         .back-btn:hover { background: var(--bg-secondary); border-color: var(--text-primary); }
 
+        /* Browse bar: back button + homepage sort tabs (links back to index with that tab) */
+        .browse-bar { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem 1rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+        .browse-bar .back-btn { margin-bottom: 0; }
+        .sort-tabs { display: inline-flex; flex-wrap: wrap; gap: 0.35rem; background: #1a1a1a; border: 1px solid #2a2a2a; border-radius: 44px; padding: 0.35rem; }
+        .sort-tab { display: inline-flex; align-items: center; gap: 0.45rem; color: var(--text-secondary); font-size: 1rem; font-weight: 700; padding: 0.6rem 1.5rem; border-radius: 44px; text-decoration: none; transition: color 0.2s, background 0.2s; }
+        .sort-tab:hover { color: var(--text-primary); background: #2a2a2a; }
+        @media (max-width: 640px) { .sort-tab { padding: 0.5rem 1rem; font-size: 0.92rem; } }
+
         /* Two-column layout */
         .main-layout { display: grid; grid-template-columns: 1fr 300px; gap: 2rem; }
         /* grid items must be allowed to shrink below their content's min width,
@@ -253,7 +261,15 @@
     </header>
 
     <div class="container">
-        <a class="back-btn" href="index.html">← Back to Browse</a>
+        <div class="browse-bar">
+            <a class="back-btn" href="index.html">← Back to Browse</a>
+            <nav class="sort-tabs" aria-label="Browse categories">
+                <a class="sort-tab" href="index.html?sort=new">✨ New</a>
+                <a class="sort-tab" href="index.html?sort=popular">🔥 Popular</a>
+                <a class="sort-tab" href="index.html?sort=rankings">❤️‍🔥 Unc3ns0r3d</a>
+                <a class="sort-tab" href="index.html?sort=spicy">🌶️ Spicy</a>
+            </nav>
+        </div>
 
         <div class="main-layout">
             <main>
