@@ -1,5 +1,48 @@
 [
 {
+  "id": 682093,
+  "title": "My Mafia Husband Thinks I Can't Hear Him",
+  "slug": "my-mafia-husband-thinks-i-can-t-hear-him",
+  "platform": "reelshort",
+  "episodes": 20,
+  "cover": "https://dramaflix.net/dfl-media/img/covers/fae4636fbd5fa50e/480.webp",
+  "description": "To save her bankrupt family, quiet, half-deaf Clara replaces her runaway sister as the bride of Chicago's most feared mafia heir, Nico Valenti. A wedding-night threat makes her feign total deafness. Gorgeous and cocky, he teases and tests her while she silently mocks him and signs insults he takes as praise—until he secretly learns sign language. When her sister returns to reclaim him, Clara discovers he set it all in motion.",
+  "about": "",
+  "genres": [
+   {
+    "slug": "playing-dumb",
+    "name": "Playing Dumb"
+   }
+  ],
+  "rating": null,
+  "releaseDate": "",
+  "dubbed": false,
+  "source": "spicydrama.stream",
+  "urls": [
+   "https://v-mps.crazymaplestudios.com/vod-112094/00efd352e8bd71f1b59fe6f6c55b0102/5716a76eaeed4d88a93cbe26e4af971d-989fc8f48033b9382201e0f1e6a20805-ld.m3u8",
+   "https://v-mps.crazymaplestudios.com/vod-112094/9042e350e8bd71f185d7f6f6d65a0102/96af494260e446999c2a4e0cece0697f-8d4bf297da8e1b31471f603045c699ba-ld.m3u8",
+   "https://v-mps.crazymaplestudios.com/vod-112094/00708c50e8bd71f1b59fe6f6c55b0102/ec78008774a04fc4a1230d07053ccaf4-dcc8b4a226800f89eeb09d7269f9fcef-ld.m3u8",
+   "https://v-mps.crazymaplestudios.com/vod-112094/10e40b52e8bd71f18adee7e7c7690102/eccc1f9674fe4adcbefc2419f1bfd019-0fa1d4d994d4fe889039dda02a211d88-ld.m3u8",
+   "https://v-mps.crazymaplestudios.com/vod-112094/e00b4e54e8bd71f1b59fe6f6c55b0102/60076d7e58f347699dc20cafe5270e38-7e37d56dec052f18107cc4070b4a8ee8-ld.m3u8",
+   "https://v-mps.crazymaplestudios.com/vod-112094/d01ef153e8bd71f188e0e6f6c55a0102/908e2d800da54de4bf1a0d5c7b045ef0-e730b2dcf62ee8ca475f759f9d1f04de-ld.m3u8",
+   "https://v-mps.crazymaplestudios.com/vod-112094/c0d04751e8bd71f183a4e7e7f57a0102/0b69bf29bef241afa2fc20486f098e5f-53ffe73ab82074ea199945bcf0663a39-ld.m3u8",
+   "https://v-mps.crazymaplestudios.com/vod-112094/90f0cc4fe8bd71f185d5e6f7e47a0102/d95ed4031c66475991650470c0ba48bc-cb6916f9c2c93091d7ab9938f32c58ec-ld.m3u8",
+   "https://v-mps.crazymaplestudios.com/vod-112094/70d47655e8bd71f185d5e6f7e47a0102/a1673f87c1604651b081f21a6500d4d2-0bac40c933e73f30f80c56b3858d9a9a-ld.m3u8",
+   "https://v-mps.crazymaplestudios.com/vod-112094/b0e62e50e8bd71f185d7f6f6d65a0102/f7f4274a253c49bab13e03eaf7b7d185-592ce1d7a29ff829ae18d68086f2daa5-ld.m3u8",
+   "https://v-mps.crazymaplestudios.com/vod-112094/9076e056e8bd71f188e0e6f6c55a0102/a5ef1506f0ad43178922a4efcdbf9a86-a48d218c0063c0138f3612f63da614a9-ld.m3u8",
+   "https://v-mps.crazymaplestudios.com/vod-112094/f0d51855e8bd71f18941e6e7c64b0102/b911c9a2010f4e1082b9f71ae366a6c1-e04835486db0f011e36580a6f82ff8f8-ld.m3u8",
+   "https://v-mps.crazymaplestudios.com/vod-112094/f0017752e8bd71f185d5e6f7e47a0102/81f416c170734e3db5b0b581a23c2a6b-ca2a6a30beb19c0e59ff99f0e419b892-ld.m3u8",
+   "https://v-mps.crazymaplestudios.com/vod-112094/308aaa51e8bd71f183a4e7e7f57a0102/3339778ed6ce4eadb403ba02ab8ed296-0e23f2b8bb717597c962ba7ed32915f6-ld.m3u8",
+   "https://v-mps.crazymaplestudios.com/vod-112094/70a7634fe8bd71f185d7f6f6d65a0102/f86f4ea6ca464e6586f65d327788e0e6-4c1dcaaff5c693a12dcdbacbd55d75cd-ld.m3u8",
+   "https://v-mps.crazymaplestudios.com/vod-112094/9043b654e8bd71f1b021f7e6c5580102/8f79795a1ab24e62872f1e606bce4a87-2af9cb7c601acacf9a8d09485aee5951-ld.m3u8",
+   "https://v-mps.crazymaplestudios.com/vod-112094/c0e0fd4ee8bd71f188e0e6f6c55a0102/d653b6c5d0d34ef39578b940f12a863d-2c3d783e9c192f06662301e03e89d602-ld.m3u8",
+   "https://v-mps.crazymaplestudios.com/vod-112094/90928856e8bd71f1b9ebe6e7d77b0102/d3799b300844449c8311dcf613cf8e7f-d818e847bc5c6716485d5cde80f07f07-ld.m3u8",
+   "https://v-mps.crazymaplestudios.com/vod-112094/30619053e8bd71f18643f7e7c57a0102/ef266e49c3f64c6bbcd853ce19e35c81-9c0cc85c38f259119032a0a84beca5b3-ld.m3u8",
+   "https://v-mps.crazymaplestudios.com/vod-112094/505a3653e8bd71f18643f7e7c57a0102/e529f8481865462e975bff379a02c766-801d8b4a2e8289c1e3606b5a3a488150-ld.m3u8"
+  ],
+  "dateAdded": "2026-12-01T15:49:58.862Z"
+ },
+{
   "id": 851376175754,
   "title": "Billionaire's Forbidden Maid",
   "slug": "billionaires-forbidden-maid",
