@@ -293,6 +293,19 @@
 
         const SORT_LABELS = { popular: 'Popular Dramas', new: 'Latest Releases', rankings: 'Unc3ns0r3d', spicy: 'Spicy Dramas' };
 
+        // ===== HERO PICKER — EDIT ME! =====
+        // The big rotating banner at the top of the homepage shows the videos
+        // listed here, in this order (first one = what visitors see first).
+        // HOW TO USE: copy a video's slug — that's the part after ?slug= in
+        // its web address, e.g. spicydrama.stream/videos.html?slug=THE-PART-HERE —
+        // and paste it inside the quotes below, separated by commas.
+        // You can list 1 to 5 videos. Example:
+        //   const HERO_SLUGS = ['the-queen-is-no-longer-silent', 'my-mafia-husband'];
+        // Leave it EMPTY (like below) to go back to automatic mode, which
+        // shows your 5 highest-rated videos.
+        const HERO_SLUGS = [];
+
+
         // Display names for the platforms in the starter drop (nav menu + card meta)
         const PLATFORM_LABELS = { reelshort: 'ReelShort', dramawave: 'DramaWave', miraluneshort: 'MiraLune Short', cinerra: 'Cinerra', flickreels: 'FlickReels', dramabox: 'DramaBox' };
         window.navPlatformLabel = p => PLATFORM_LABELS[p] || (p ? p.charAt(0).toUpperCase() + p.slice(1) : p);
@@ -416,7 +429,11 @@
             const hero = document.getElementById('hero');
             const card = document.getElementById('heroCard');
             const dotsEl = document.getElementById('heroDots');
-            const slides = dramas.filter(d => d.rating > 0).sort((a, b) => b.rating - a.rating).slice(0, 5);
+            // Manual picks first (HERO_SLUGS above), falling back to the
+            // highest-rated titles when the list is empty or nothing matched
+            const autoPicks = dramas.filter(d => d.rating > 0).sort((a, b) => b.rating - a.rating);
+            const manualPicks = HERO_SLUGS.map(s => dramas.find(d => d.slug === s)).filter(Boolean);
+            const slides = manualPicks.length ? manualPicks : autoPicks.slice(0, 5);
             if (!slides.length) { hero.style.display = 'none'; return; }
             const AUTO_MS = 6000;
             let cur = 0, timer = null;
