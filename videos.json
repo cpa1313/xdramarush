@@ -1,5 +1,36 @@
 [
 {
+  "id": 131313,
+  "title": "New Tenant 2",
+  "slug": "new-tenant-2",
+  "platform": "spicydrama.stream",
+  "episodes": 11,
+  "cover": "https://i.postimg.cc/Kv7vtCq6/7gq2b6h6al4i1.jpg",
+  "description": "New Tenant 2 (Comedy / Vertical Short Drama) featuring Sophia and Tia.",
+  "about": "",
+  "genres": [
+   "Comedy",   
+   "Unc3ns0r3d"   
+  ],
+  "rating": 9,
+  "releaseDate": "",
+  "urls": [
+   "https://canbari.com/share/direct/88a1ad73-10f0-405a-9ed1-f1bfb869e169.mp4",
+"https://canbari.com/share/direct/cdc454b0-e17e-42db-9b83-ad6b6bede3c0.mp4",
+"https://canbari.com/share/direct/86ff62cd-9639-41fe-bf25-644d4086c45e.mp4",
+"https://canbari.com/share/direct/6810f2ca-10ce-4b57-84e9-57c31ff2ad57.mp4",
+"https://canbari.com/share/direct/f23f4f11-064f-484d-b916-69b28fba5f24.mp4",
+"https://canbari.com/share/direct/eaabdd9a-dde8-48d5-931a-c965d1c94943.mp4",
+"https://canbari.com/share/direct/e9af93f1-b876-4f09-bc61-f6afa8dec31c.mp4",
+"https://canbari.com/share/direct/3e26b72d-22ac-400d-b9cd-fb0b23b2d25d.mp4",
+"https://canbari.com/share/direct/38ee01c7-b887-418d-a202-657c35757e97.mp4",
+"https://canbari.com/share/direct/2322f695-21a7-4462-af75-aaa548d6cf37.mp4",
+"https://canbari.com/share/direct/97ab33a0-315c-4e07-9beb-0aa37af7cb60.mp4"
+  ],
+  "dateAdded": "2026-12-01T08:17:53Z"
+ },
+
+{
   "id": 884309758062,
   "title": "He played dead, I played along",
   "slug": "he-played-dead-i-played-along",
