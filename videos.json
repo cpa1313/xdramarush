@@ -1,5 +1,33 @@
 [
-
+{
+  "id": 12121213,
+  "title": "Prank",
+  "slug": "prank-comedy-series",
+  "platform": "spicydrama.stream",
+  "episodes": 11,
+  "cover": "https://i.postimg.cc/pXq5TPkb/31cfd38a753d30937404.webp",
+  "description": "Choose an available episode to start watching.",
+  "about": "Choose an available episode to start watching.",
+  "genres": ["Unc3ns0r3d"],
+  "rating": null,
+  "releaseDate": "",
+  "dubbed": false,
+  "source": "spicydrama.stream",
+  "urls": [
+   "https://canbari.com/share/direct/85eea076-c40d-4ff1-a235-618c238f46ad.mp4",
+"https://canbari.com/share/direct/6ceee78e-b510-45f4-8b0f-c0e55b8f2bd7.mp4",
+"https://canbari.com/share/direct/68fe92c9-0458-4306-80e4-25ccf5eb7444.mp4",
+"https://canbari.com/share/direct/a15b6ca6-0bac-4bbe-ab08-18c7e7950669.mp4",
+"https://canbari.com/share?share=05db12a4-3405-482f-8ba1-c0bfa9dd0a34",
+"https://canbari.com/share/direct/fcd68b3d-c6ec-4f48-8163-28ada9c480c5.mp4",
+"https://canbari.com/share/direct/8f48939f-306f-4898-9cac-edb19f40adec.mp4",
+"https://canbari.com/share/direct/c9a2f6fe-d7a9-4a51-b284-a81412b95af3.mp4",
+"https://canbari.com/share/direct/87f18364-ed32-4261-96d3-12d0fca75961.mp4",
+"https://canbari.com/share/direct/0e7a34ed-cb1d-4ba3-97d2-c86aefe89811.mp4",
+"https://canbari.com/share/direct/9f75fb59-2aee-4b64-b0b6-53d6b0fc0601.mp4"
+  ],
+  "dateAdded": "2026-12-02T07:35:11.400Z"
+ },
 {
   "id": 131313,
   "title": "New Tenant 2",
