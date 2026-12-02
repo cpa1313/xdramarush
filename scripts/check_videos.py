@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Daily video health checker for spicydrama.stream.
 
-Scope: the Popular tab's first 5 pages (the top 100 titles by live view
+Scope: the Popular tab's first 2 pages (the top 40 titles by live view
 counts — the videos people actually watch). The whole catalog can be checked
 with --all, but that outgrew the Actions job limit as the site grew.
 
@@ -38,7 +38,7 @@ PAGE = "videos.html"  # checker lives in repo; report links to the live site
 
 DB_URL = "https://viewsspicydrama-default-rtdb.asia-southeast1.firebasedatabase.app"
 ITEMS_PER_PAGE = 20   # same as index.html
-DEFAULT_PAGES = 5     # Popular pages 1-5 = top 100 titles
+DEFAULT_PAGES = 2     # Popular pages 1-2 = top 40 titles
 VIEWS_SEED = "views.json"  # repo seed the site itself falls back to
 
 

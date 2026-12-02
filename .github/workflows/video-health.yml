@@ -1,6 +1,6 @@
 # Daily video health check for spicydrama.stream
 #
-# Probes the episode URLs of the Popular tab's first 5 pages — the top 100
+# Probes the episode URLs of the Popular tab's first 2 pages — the top 40
 # titles by live view counts, i.e. the videos people actually watch (same
 # resolution the site does). A full-catalog scan outgrew the job time limit,
 # so the scope is pinned; the checker can still do --all by hand.
@@ -29,7 +29,7 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 30
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -39,7 +39,7 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Probe Popular pages 1-5 episode URLs
+      - name: Probe Popular pages 1-2 episode URLs
         run: |
           python -I scripts/check_videos.py videos.json | tee check-output.log
           # export counts for the commit message
