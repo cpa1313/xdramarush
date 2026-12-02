@@ -1,7 +1,16 @@
 #!/usr/bin/env python3
 """Daily video health checker for spicydrama.stream.
 
-Probes every episode URL in videos.json the same way the site resolves them:
+Scope: the Popular tab's first 5 pages (the top 100 titles by live view
+counts — the videos people actually watch). The whole catalog can be checked
+with --all, but that outgrew the Actions job limit as the site grew.
+
+Ranking mirrors the site's Popular tab exactly:
+  1. live view counts from Firebase /views.json (one REST GET, no token)
+  2. fallback: the views.json seed file in the repo
+  3. fallback: rating order (same as a cold site)
+
+Probes each episode URL the same way the site resolves them:
   - streamable.com/<id>      -> api.streamable.com/videos/<id> (JSON, files.mp4)
   - direct .mp4 (any host)   -> ranged GET (Range: bytes=0-0)
   - any other page URL       -> plain GET
@@ -11,10 +20,10 @@ rate limit, needs a human look) / TIMEOUT.
 Writes health-report.html (self-contained, replaced on every run) and prints
 a one-line summary for the workflow commit message.
 """
+import argparse
 import html
 import json
 import re
-import sys
 import time
 import urllib.error
 import urllib.request
@@ -26,6 +35,11 @@ TIMEOUT = 12
 SLEEP = 0.35          # politeness between requests
 RETRY_TRANSIENT = 1   # extra attempt for 5xx/timeout/429
 PAGE = "videos.html"  # checker lives in repo; report links to the live site
+
+DB_URL = "https://viewsspicydrama-default-rtdb.asia-southeast1.firebasedatabase.app"
+ITEMS_PER_PAGE = 20   # same as index.html
+DEFAULT_PAGES = 5     # Popular pages 1-5 = top 100 titles
+VIEWS_SEED = "views.json"  # repo seed the site itself falls back to
 
 
 def http_get(url, headers=None, data=None):
@@ -104,20 +118,56 @@ def collapse(nums):
     return ", ".join(f"{a}" if a == b else f"{a}-{b}" for a, b in runs)
 
 
+def popular_scope(cat, pages):
+    """The titles the site's Popular tab shows on its first `pages` pages,
+    ranked exactly like the site ranks them (see module docstring)."""
+    counts = {}
+    source = "rating fallback (no view counts)"
+    try:
+        req = urllib.request.Request(DB_URL + "/views.json", headers={"User-Agent": UA})
+        with urllib.request.urlopen(req, timeout=15) as r:
+            counts = json.loads(r.read().decode("utf-8")) or {}
+        if isinstance(counts, dict) and counts:
+            source = "Firebase live views"
+    except Exception as e:
+        print(f"[scope] Firebase views fetch failed ({type(e).__name__}: {e})", flush=True)
+    if not (isinstance(counts, dict) and counts):
+        try:
+            with open(VIEWS_SEED, encoding="utf-8") as f:
+                counts = json.load(f) or {}
+            if counts:
+                source = "views.json seed"
+        except Exception:
+            counts = {}
+    ranked = sorted(cat, key=lambda r: counts.get(r["slug"]) or 0, reverse=True)
+    take = min(pages * ITEMS_PER_PAGE, len(cat))
+    print(f"[scope] Popular pages 1-{pages}: top {take} of {len(cat)} titles by views (source: {source})", flush=True)
+    return ranked[:take]
+
+
 def main():
-    path = sys.argv[1] if len(sys.argv) > 1 else "videos.json"
-    cat = json.load(open(path, encoding="utf-8"))
+    ap = argparse.ArgumentParser(description="Probe episode URLs for the health report")
+    ap.add_argument("catalog", nargs="?", default="videos.json")
+    ap.add_argument("--all", action="store_true",
+                    help="check the whole catalog instead of Popular pages 1-5 (slow — outgrew the Actions job limit)")
+    ap.add_argument("--pages", type=int, default=DEFAULT_PAGES,
+                    help=f"how many Popular pages to check (default {DEFAULT_PAGES})")
+    args = ap.parse_args()
+
+    cat = json.load(open(args.catalog, encoding="utf-8"))
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    scoped = cat if args.all else popular_scope(cat, args.pages)
+    scope_note = "whole catalog" if args.all else f"Popular pages 1-{args.pages} (top {len(scoped)} by views)"
 
     results = []  # (rec, [(ep, url, status, detail)])
     totals = {"ALIVE": 0, "DEAD": 0, "BLOCKED": 0, "TIMEOUT": 0}
-    for idx, rec in enumerate(cat):
+    for idx, rec in enumerate(scoped):
         eps = []
         for i, url in enumerate(rec.get("urls", []), 1):
             st, detail = probe_with_retry(url)
             totals[st] = totals.get(st, 0) + 1
             eps.append((i, url, st, detail))
-            print(f"[{idx+1}/{len(cat)}] {rec['slug']} ep{i}: {st} ({detail})", flush=True)
+            print(f"[{idx+1}/{len(scoped)}] {rec['slug']} ep{i}: {st} ({detail})", flush=True)
             time.sleep(SLEEP)
         results.append((rec, eps))
 
@@ -190,7 +240,7 @@ def main():
 <body>
 <div class="wrap">
   <h1>🎬 Video Health Report</h1>
-  <div class="meta">Generated {now} · source: videos.json · <a style="color:#9a9aa0" href="{SITE}">{SITE}</a></div>
+  <div class="meta">Generated {now} · source: videos.json · scope: {scope_note} · <a style="color:#9a9aa0" href="{SITE}">{SITE}</a></div>
   <div class="cards">
     <div class="card"><b>{totals['ALIVE']}</b><span>episodes alive</span></div>
     <div class="card"><b style="color:var(--bad)">{totals['DEAD']}</b><span>dead (404 — video gone)</span></div>
@@ -213,6 +263,7 @@ def main():
         f.write(report)
 
     print(f"\n=== SUMMARY {now} ===")
+    print(f"scope: {scope_note}")
     print(f"titles: {len(results)} | episodes: {sum(totals.values())}")
     print(f"ALIVE={totals['ALIVE']} DEAD={totals['DEAD']} BLOCKED={totals['BLOCKED']} TIMEOUT={totals['TIMEOUT']}")
     broken = [(rec['title'], bad(eps)) for rec, eps in results if bad(eps)]

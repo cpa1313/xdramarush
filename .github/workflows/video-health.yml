@@ -1,7 +1,11 @@
 # Daily video health check for spicydrama.stream
 #
-# Probes every episode URL in videos.json (same resolution the site does),
-# writes health-report.html at the repo root — REPLACING the previous report,
+# Probes the episode URLs of the Popular tab's first 5 pages — the top 100
+# titles by live view counts, i.e. the videos people actually watch (same
+# resolution the site does). A full-catalog scan outgrew the job time limit,
+# so the scope is pinned; the checker can still do --all by hand.
+#
+# Writes health-report.html at the repo root — REPLACING the previous report,
 # no history kept — and pushes it, so the fresh report is always readable at:
 #     https://spicydrama.stream/health-report.html
 #
@@ -25,7 +29,7 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 60
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -35,7 +39,7 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Probe all episode URLs
+      - name: Probe Popular pages 1-5 episode URLs
         run: |
           python -I scripts/check_videos.py videos.json | tee check-output.log
           # export counts for the commit message
