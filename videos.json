@@ -1,6 +1,389 @@
 [
 
  {
+  "id": "the-brothers-secret",
+  "title": "The Brothers Secret.",
+  "slug": "the-brothers-secret",
+  "platform": "dramaverse",
+  "episodes": 32,
+  "cover": "https://dramarchive.com/cdn/posters/en-the-brothers-secret/poster.webp",
+  "description": "Late at night, young Enzo slips into his friend Kai’s home. While Kai lies drunk, Enzo corners his mother, declaring he will surpass Kai by claiming her first. From whispered provocations to close physical advances, he pushes her limits at the dining table and in the fitting room. She shifts from shocked resistance to breathless yielding, all while her son remains dangerously n",
+  "about": "Late at night, young Enzo slips into his friend Kai’s home. While Kai lies drunk, Enzo corners his mother, declaring he will surpass Kai by claiming her first. From whispered provocations to close physical advances, he pushes her limits at the dining table and in the fitting room. She shifts from shocked resistance to breathless yielding, all while her son remains dangerously n",
+  "genres": [
+   "Divorce & Betrayal",
+   "Family Drama"
+  ],
+  "rating": "13+",
+  "releaseDate": "2026-11-27T19:47:29.561Z",
+  "language": "en",
+  "characters": [],
+  "free": true,
+  "dubbed": false,
+  "source": "dramarchive",
+  "urls": [
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "https://media.vidivo.me/video/20261112/4885da5808dc4305998d7e3f9ee9dcf1/cloudv-transfer/55555555p4s471n355566n6510sq4sqp_4c71fbbbb0ec499c8faf9ade58013533_0_4.mp4?wsSecret=fd43c1971d64b6e391e39706b2f1c67a&wsTime=1796320501",
+   "https://media.vidivo.me/video/20261112/c895f443b9744888a24c4f3ae68d6e18/cloudv-transfer/55555555n1oros3355566n65s497nsqp_56b91f0013814d10a25c5254d8f1465a_0_4.mp4?wsSecret=bda4ef5de36fc0642ce3294d03855e1c&wsTime=1796320503"
+  ],
+  "variants": [
+   "ORIGINAL",
+   "ORIGINAL",
+   "ORIGINAL",
+   "ORIGINAL",
+   "ORIGINAL",
+   "ORIGINAL",
+   "ORIGINAL",
+   "ORIGINAL",
+   "ORIGINAL",
+   "ORIGINAL",
+   "ORIGINAL",
+   "ORIGINAL",
+   "ORIGINAL",
+   "ORIGINAL",
+   "ORIGINAL",
+   "ORIGINAL",
+   "ORIGINAL",
+   "ORIGINAL",
+   "ORIGINAL",
+   "ORIGINAL",
+   "ORIGINAL",
+   "ORIGINAL",
+   "ORIGINAL",
+   "ORIGINAL",
+   "ORIGINAL",
+   "ORIGINAL",
+   "ORIGINAL",
+   "ORIGINAL",
+   "ORIGINAL",
+   "ORIGINAL",
+   "ORIGINAL",
+   "ORIGINAL"
+  ],
+  "streamApi": [
+   "https://dramarchive.com/api/stream/0cbabce7-3dae-4a98-b321-7794c4a15f6f/ORIGINAL",
+   "https://dramarchive.com/api/stream/647c1f12-9751-4d5b-a5ae-88bc67b46011/ORIGINAL",
+   "https://dramarchive.com/api/stream/59c97899-cd3c-4961-ad5e-e5c94b231539/ORIGINAL",
+   "https://dramarchive.com/api/stream/de990118-a6d2-42ef-8a22-e49f080d6a38/ORIGINAL",
+   "https://dramarchive.com/api/stream/90416856-b78c-4384-a943-8163f4e33554/ORIGINAL",
+   "https://dramarchive.com/api/stream/9be74fc6-e918-456a-866a-d22f9626d482/ORIGINAL",
+   "https://dramarchive.com/api/stream/b8e7279f-bdba-4c66-90fe-c70c77338f55/ORIGINAL",
+   "https://dramarchive.com/api/stream/edbab719-971d-48c1-b5df-28dbe2e2f922/ORIGINAL",
+   "https://dramarchive.com/api/stream/a73e4f3f-97f8-4586-8500-56a73cd0741a/ORIGINAL",
+   "https://dramarchive.com/api/stream/60c6a23d-4fa8-43cb-93d9-5216ab141a12/ORIGINAL",
+   "https://dramarchive.com/api/stream/fba9a78b-71b2-4576-8e60-e103ad047929/ORIGINAL",
+   "https://dramarchive.com/api/stream/ac10971a-d2ad-4c59-8721-0d240e0067ec/ORIGINAL",
+   "https://dramarchive.com/api/stream/9ebfd55d-e3f0-480f-956a-e9c39b995af2/ORIGINAL",
+   "https://dramarchive.com/api/stream/012d0196-6b48-4d9c-8851-576fd673032b/ORIGINAL",
+   "https://dramarchive.com/api/stream/77cfa658-6a42-4461-bc08-f9baa8da86bf/ORIGINAL",
+   "https://dramarchive.com/api/stream/7459b0f3-a759-4019-89e8-28f6b2becb9a/ORIGINAL",
+   "https://dramarchive.com/api/stream/892e9532-f0e0-452f-8adb-9abef761d1ae/ORIGINAL",
+   "https://dramarchive.com/api/stream/caa6e07b-85fe-44bc-b824-e27d5190c3b5/ORIGINAL",
+   "https://dramarchive.com/api/stream/b46d94ed-0c24-4c82-a6a6-f8d5a2617dd1/ORIGINAL",
+   "https://dramarchive.com/api/stream/6e8cf612-58c4-46a9-822b-091819176c4c/ORIGINAL",
+   "https://dramarchive.com/api/stream/56505d21-c2d0-48fd-871e-9f3ef54baf07/ORIGINAL",
+   "https://dramarchive.com/api/stream/100f9ddd-ae1c-4601-a098-3c4aaa58ea4c/ORIGINAL",
+   "https://dramarchive.com/api/stream/69c214a6-ced7-4c90-9494-78d556b9ae29/ORIGINAL",
+   "https://dramarchive.com/api/stream/ae28eb5e-1146-41b5-8d26-465d0b04fc72/ORIGINAL",
+   "https://dramarchive.com/api/stream/87b99c0d-82f6-4b0c-8289-f37ec9034fd1/ORIGINAL",
+   "https://dramarchive.com/api/stream/c55bdb9e-0eb3-4835-9b67-3ffc4dceb450/ORIGINAL",
+   "https://dramarchive.com/api/stream/75b93ed0-6fea-4ab3-93f2-644a80742c48/ORIGINAL",
+   "https://dramarchive.com/api/stream/d67d791b-ce9e-4380-8ddb-1927462a2ddf/ORIGINAL",
+   "https://dramarchive.com/api/stream/c8137884-82eb-4d60-8685-f795b06d68d9/ORIGINAL",
+   "https://dramarchive.com/api/stream/88a357f7-64a7-4188-abbb-0c606c741725/ORIGINAL",
+   "https://dramarchive.com/api/stream/fd2fe5d3-84f0-4bb3-b6d9-904ab1f331f3/ORIGINAL",
+   "https://dramarchive.com/api/stream/e8841fa1-991f-4316-adde-22d8a153c1a8/ORIGINAL"
+  ],
+  "uuids": [
+   "0cbabce7-3dae-4a98-b321-7794c4a15f6f",
+   "647c1f12-9751-4d5b-a5ae-88bc67b46011",
+   "59c97899-cd3c-4961-ad5e-e5c94b231539",
+   "de990118-a6d2-42ef-8a22-e49f080d6a38",
+   "90416856-b78c-4384-a943-8163f4e33554",
+   "9be74fc6-e918-456a-866a-d22f9626d482",
+   "b8e7279f-bdba-4c66-90fe-c70c77338f55",
+   "edbab719-971d-48c1-b5df-28dbe2e2f922",
+   "a73e4f3f-97f8-4586-8500-56a73cd0741a",
+   "60c6a23d-4fa8-43cb-93d9-5216ab141a12",
+   "fba9a78b-71b2-4576-8e60-e103ad047929",
+   "ac10971a-d2ad-4c59-8721-0d240e0067ec",
+   "9ebfd55d-e3f0-480f-956a-e9c39b995af2",
+   "012d0196-6b48-4d9c-8851-576fd673032b",
+   "77cfa658-6a42-4461-bc08-f9baa8da86bf",
+   "7459b0f3-a759-4019-89e8-28f6b2becb9a",
+   "892e9532-f0e0-452f-8adb-9abef761d1ae",
+   "caa6e07b-85fe-44bc-b824-e27d5190c3b5",
+   "b46d94ed-0c24-4c82-a6a6-f8d5a2617dd1",
+   "6e8cf612-58c4-46a9-822b-091819176c4c",
+   "56505d21-c2d0-48fd-871e-9f3ef54baf07",
+   "100f9ddd-ae1c-4601-a098-3c4aaa58ea4c",
+   "69c214a6-ced7-4c90-9494-78d556b9ae29",
+   "ae28eb5e-1146-41b5-8d26-465d0b04fc72",
+   "87b99c0d-82f6-4b0c-8289-f37ec9034fd1",
+   "c55bdb9e-0eb3-4835-9b67-3ffc4dceb450",
+   "75b93ed0-6fea-4ab3-93f2-644a80742c48",
+   "d67d791b-ce9e-4380-8ddb-1927462a2ddf",
+   "c8137884-82eb-4d60-8685-f795b06d68d9",
+   "88a357f7-64a7-4188-abbb-0c606c741725",
+   "fd2fe5d3-84f0-4bb3-b6d9-904ab1f331f3",
+   "e8841fa1-991f-4316-adde-22d8a153c1a8"
+  ],
+  "access": [
+   "OPEN",
+   "OPEN",
+   "OPEN",
+   "OPEN",
+   "OPEN",
+   "OPEN",
+   "OPEN",
+   "OPEN",
+   "OPEN",
+   "OPEN",
+   "OPEN",
+   "OPEN",
+   "OPEN",
+   "OPEN",
+   "OPEN",
+   "OPEN",
+   "OPEN",
+   "OPEN",
+   "OPEN",
+   "OPEN",
+   "OPEN",
+   "OPEN",
+   "OPEN",
+   "OPEN",
+   "OPEN",
+   "OPEN",
+   "OPEN",
+   "OPEN",
+   "OPEN",
+   "OPEN",
+   "OPEN",
+   "OPEN"
+  ],
+  "via": [
+   "FREE",
+   "FREE",
+   "FREE",
+   "FREE",
+   "FREE",
+   "FREE",
+   "FREE",
+   "FREE",
+   "FREE",
+   "FREE",
+   "FREE",
+   "FREE",
+   "FREE",
+   "FREE",
+   "FREE",
+   "FREE",
+   "FREE",
+   "FREE",
+   "FREE",
+   "FREE",
+   "FREE",
+   "FREE",
+   "FREE",
+   "FREE",
+   "FREE",
+   "FREE",
+   "FREE",
+   "FREE",
+   "FREE",
+   "FREE",
+   "FREE",
+   "FREE"
+  ],
+  "subtitles": [
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   []
+  ],
+  "errors": [
+   {
+    "episode": 1,
+    "error": "stream -> HTTP 200"
+   },
+   {
+    "episode": 2,
+    "error": "stream -> HTTP 200"
+   },
+   {
+    "episode": 3,
+    "error": "stream -> HTTP 200"
+   },
+   {
+    "episode": 4,
+    "error": "stream -> HTTP 200"
+   },
+   {
+    "episode": 5,
+    "error": "stream -> HTTP 200"
+   },
+   {
+    "episode": 6,
+    "error": "stream -> HTTP 200"
+   },
+   {
+    "episode": 7,
+    "error": "stream -> HTTP 200"
+   },
+   {
+    "episode": 8,
+    "error": "stream -> HTTP 200"
+   },
+   {
+    "episode": 9,
+    "error": "stream -> HTTP 200"
+   },
+   {
+    "episode": 10,
+    "error": "stream -> HTTP 200"
+   },
+   {
+    "episode": 11,
+    "error": "stream -> HTTP 200"
+   },
+   {
+    "episode": 12,
+    "error": "stream -> HTTP 200"
+   },
+   {
+    "episode": 13,
+    "error": "stream -> HTTP 200"
+   },
+   {
+    "episode": 14,
+    "error": "stream -> HTTP 200"
+   },
+   {
+    "episode": 15,
+    "error": "stream -> HTTP 200"
+   },
+   {
+    "episode": 16,
+    "error": "stream -> HTTP 200"
+   },
+   {
+    "episode": 17,
+    "error": "stream -> HTTP 200"
+   },
+   {
+    "episode": 18,
+    "error": "stream -> HTTP 200"
+   },
+   {
+    "episode": 19,
+    "error": "stream -> HTTP 200"
+   },
+   {
+    "episode": 20,
+    "error": "stream -> HTTP 200"
+   },
+   {
+    "episode": 21,
+    "error": "stream -> HTTP 200"
+   },
+   {
+    "episode": 22,
+    "error": "stream -> HTTP 200"
+   },
+   {
+    "episode": 23,
+    "error": "stream -> HTTP 200"
+   },
+   {
+    "episode": 24,
+    "error": "stream -> HTTP 200"
+   },
+   {
+    "episode": 25,
+    "error": "stream -> HTTP 200"
+   },
+   {
+    "episode": 26,
+    "error": "stream -> HTTP 200"
+   },
+   {
+    "episode": 27,
+    "error": "stream -> HTTP 200"
+   },
+   {
+    "episode": 28,
+    "error": "stream -> HTTP 200"
+   },
+   {
+    "episode": 29,
+    "error": "stream -> HTTP 200"
+   },
+   {
+    "episode": 30,
+    "error": "stream -> HTTP 200"
+   }
+  ],
+  "dateAdded": "2026-12-03T15:55:04.333Z"
+ },
+
+ {
   "id": 131501,
   "title": "Double-sided Desire Mirror",
   "slug": "double-sided-desire-mirror",
