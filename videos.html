@@ -1094,10 +1094,12 @@
             const video = document.getElementById('videoPlayer');
             const candidates = candidatesFor(currentEpisode);
 
-            if (/\.mp4($|\?)/.test(url)) {
+            if (/\.mp4($|\?)/.test(url) || /canbari\.com\/api\/media-share\//.test(url)) {
                 // Progressive MP4 (CDN links and resolved Streamable links) —
                 // play natively, no hls.js. Same mirror-fallback as the
-                // native HLS path.
+                // native HLS path. canbari media-share links serve raw MP4
+                // with no file extension and no CORS for XHR — hls.js can't
+                // touch them, but the native <video> loads them fine.
                 playNative(url, candidates);
                 return;
             }
