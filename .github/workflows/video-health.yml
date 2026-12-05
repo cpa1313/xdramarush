@@ -6,7 +6,9 @@
 # so the scope is pinned; the checker can still do --all by hand.
 #
 # Writes health-report.html at the repo root — REPLACING the previous report,
-# no history kept — and pushes it, so the fresh report is always readable at:
+# no history kept — regenerates sitemap.xml from the current videos.json (so
+# it never goes stale as the catalog grows), and pushes both, so the fresh
+# report is always readable at:
 #     https://spicydrama.stream/health-report.html
 #
 # Runs every day at 05:30 UTC and can be triggered manually from the
@@ -47,11 +49,14 @@ jobs:
           echo "SUMMARY=$LINE" >> "$GITHUB_ENV"
           rm check-output.log
 
-      - name: Commit fresh report (replaces the previous one)
+      - name: Regenerate sitemap.xml from the current catalog
+        run: python -I scripts/update_sitemap.py
+
+      - name: Commit fresh report and sitemap (replaces the previous ones)
         run: |
           git config user.name "video-health-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add health-report.html
+          git add health-report.html sitemap.xml
           if git diff --cached --quiet; then
             echo "No report changes — nothing to commit."
           else
