@@ -223,7 +223,8 @@
                 <div class="nav-menu" id="navPlatforms"></div>
             </div>
             <a class="nav-link" href="index.html?sort=new">New</a>
-            <a class="nav-link" href="index.html?sort=rankings">Unc3ns0r3d</a>
+            <a class="nav-link" href="index.html?sort=rankings">Unc3ns0r3d(RAW)</a>
+            <a class="nav-link" href="index.html?sort=rankingseng">Unc3ns0r3d(ENG-SUB)</a>
             <a class="nav-link" href="index.html?sort=spicy">🌶️ Spicy</a>
         </nav>
     </header>
@@ -242,7 +243,8 @@
         <div class="sort-tabs" id="sortTabs" role="tablist">
             <button class="sort-tab" data-sort="new" onclick="setSort('new')">✨ New</button>
             <button class="sort-tab active" data-sort="popular" onclick="setSort('popular')">🔥 Popular</button>
-            <button class="sort-tab" data-sort="rankings" onclick="setSort('rankings')">❤️‍🔥 Unc3ns0r3d</button>
+            <button class="sort-tab" data-sort="rankings" onclick="setSort('rankings')">❤️‍🔥 Unc3ns0r3d(RAW)</button>
+            <button class="sort-tab" data-sort="rankingseng" onclick="setSort('rankingseng')">🌐 Unc3ns0r3d(ENG-SUB)</button>
             <button class="sort-tab" data-sort="spicy" onclick="setSort('spicy')">🌶️ Spicy</button>
         </div>
         <h2 id="sectionTitle" style="margin-bottom: 1.5rem;">Popular Dramas</h2>
@@ -291,7 +293,7 @@
         let currentPlatform = '';  // set via ?platform= deep link from the nav menu
         let currentSort = 'popular';
 
-        const SORT_LABELS = { popular: 'Popular Dramas', new: 'Latest Releases', rankings: 'Unc3ns0r3d', spicy: 'Spicy Dramas' };
+        const SORT_LABELS = { popular: 'Popular Dramas', new: 'Latest Releases', rankings: 'Unc3ns0r3d(RAW)', rankingseng: 'Unc3ns0r3d(ENG-SUB)', spicy: 'Spicy Dramas' };
 
         // ===== HERO PICKER — EDIT ME! =====
         // The big rotating banner at the top of the homepage shows the videos
@@ -370,7 +372,7 @@
             const stale = readViewsCache();
             if (stale) {
                 viewCounts = stale;
-                if (currentSort === 'popular' || currentSort === 'rankings') renderHome();
+                if (currentSort === 'popular' || currentSort === 'rankings' || currentSort === 'rankingseng') renderHome();
             }
             const seedP = fetch(VIEWS_FILE).then(r => r.ok ? r.json() : {}).catch(() => ({}));
             const fbUrl = (window.siteCounter && siteCounter.dbUrl) || '';
@@ -384,7 +386,7 @@
                     : (Object.keys(seed).length) ? Object.assign({}, seed, stale || {})
                     : (stale || {});
                 saveViewsCache(viewCounts);
-                if (currentSort === 'popular' || currentSort === 'rankings') renderHome();
+                if (currentSort === 'popular' || currentSort === 'rankings' || currentSort === 'rankingseng') renderHome();
                 return viewCounts;
             });
             // This visit's own clicks land in Firebase ~8s in (counter.js
@@ -393,7 +395,7 @@
                 if (!sent || !sent.views) return;
                 for (const k in sent.views) viewCounts[k] = (viewCounts[k] || 0) + sent.views[k];
                 saveViewsCache(viewCounts);
-                if (currentSort === 'popular' || currentSort === 'rankings') renderHome();
+                if (currentSort === 'popular' || currentSort === 'rankings' || currentSort === 'rankingseng') renderHome();
             };
             return viewsPromise;
         }
@@ -552,6 +554,11 @@
             if (currentSort === 'rankings') {
                 filtered = filtered.filter(d => genreNames(d).includes('Unc3ns0r3d'));
             }
+            // The Unc3ns0r3d(ENG-SUB) tab lists titles tagged with the genre
+            // "Unc3ns0r3dENG" in videos.json (English-subbed uncensored cuts)
+            if (currentSort === 'rankingseng') {
+                filtered = filtered.filter(d => genreNames(d).includes('Unc3ns0r3dENG'));
+            }
             // The Spicy tab lists titles tagged with the "Spicy" genre in videos.json
             if (currentSort === 'spicy') {
                 filtered = filtered.filter(d => genreNames(d).includes('Spicy'));
@@ -560,8 +567,8 @@
             let ranked = filtered;
             if (currentSort === 'popular') {
                 ranked = filtered.slice().sort(Object.keys(viewCounts).length ? byViews : byRating);
-            } else if (currentSort === 'rankings') {
-                // Unc3ns0r3d tab: most-viewed like Popular — no rating sorting
+            } else if (currentSort === 'rankings' || currentSort === 'rankingseng') {
+                // Unc3ns0r3d tabs (RAW + ENG-SUB): most-viewed like Popular — no rating sorting
                 ranked = filtered.slice().sort(Object.keys(viewCounts).length ? byViews : byRating);
             }
 
